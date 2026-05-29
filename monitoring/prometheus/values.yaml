@@ -1,0 +1,209 @@
+# kube-prometheus-stack Helm values for PCS
+#
+# Install / upgrade:
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm repo update
+#   helm upgrade --install kube-prometheus-stack \
+#     prometheus-community/kube-prometheus-stack \
+#     --namespace monitoring --create-namespace \
+#     -f monitoring/prometheus/values.yaml \
+#     --version 58.x.x          # pin the chart version in production
+#
+# After install, apply the alert rules:
+#   kubectl apply -f monitoring/prometheus/alerts.yaml
+
+# ─── Prometheus ──────────────────────────────────────────────────────────────
+prometheus:
+  prometheusSpec:
+    # Every 15 s gives sub-minute alerting resolution — important for
+    # detecting sudden cargo-manifest Kafka lag or API error spikes before
+    # they reach customs officers and vessel agents.
+    scrapeInterval: "15s"
+    evaluationInterval: "15s"
+
+    # 30-day retention covers a full monthly port operations reporting cycle.
+    # Pair with Thanos or VictoriaMetrics for long-term (7-year) ZATCA audit
+    # storage — that integration is planned for Week 10.
+    retention: 30d
+    retentionSize: "50GB"
+
+    # Allow Prometheus to pick up PrometheusRule CRDs from any namespace,
+    # including pcs-production.  Setting these to {} (empty selector) means
+    # "match everything" rather than only the kube-prometheus-stack release.
+    ruleSelectorNilUsesHelmValues: false
+    ruleNamespaceSelector: {}
+    ruleSelector: {}
+
+    # Same open-selector policy for ServiceMonitors and PodMonitors.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorNamespaceSelector: {}
+    serviceMonitorSelector: {}
+    podMonitorSelectorNilUsesHelmValues: false
+    podMonitorNamespaceSelector: {}
+    podMonitorSelector: {}
+
+    # ── Pod-annotation scraping ─────────────────────────────────────────────
+    # pcs-api pods expose /metrics on port 8000.  Add these annotations to
+    # the Deployment pod template (k8s/deployment.yaml) to be auto-discovered:
+    #
+    #   annotations:
+    #     prometheus.io/scrape: "true"
+    #     prometheus.io/port:   "8000"
+    #     prometheus.io/path:   "/metrics"
+    additionalScrapeConfigs:
+      - job_name: pcs-api-pods
+        scrape_interval: 15s
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [pcs-production]
+        relabel_configs:
+          # Keep only pods that opt in to scraping
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          # Honour custom metrics path annotation (defaults to /metrics)
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          # Rewrite address:port from the annotation
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+          # Carry k8s labels into Prometheus labels
+          - action: labelmap
+            regex: __meta_kubernetes_pod_label_(.+)
+          - source_labels: [__meta_kubernetes_namespace]
+            action: replace
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            action: replace
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            action: replace
+            target_label: node
+
+    # Durable storage on AWS EBS gp3 — survives pod restarts and node
+    # replacements in the EKS cluster.
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp2   # use gp3 if your EKS StorageClass supports it
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 50Gi
+
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+
+  service:
+    type: ClusterIP   # exposed via Grafana proxy; never directly to internet
+
+# ─── Grafana ─────────────────────────────────────────────────────────────────
+grafana:
+  enabled: true
+
+  # Change this immediately after install; store in AWS Secrets Manager.
+  adminPassword: "CHANGE_ME_BEFORE_DEPLOY"
+
+  persistence:
+    enabled: true
+    storageClassName: gp2
+    size: 10Gi
+
+  # Refresh dashboard data every 30 s in the browser
+  grafana.ini:
+    server:
+      root_url: "https://grafana.pcs.portauthority.sa"
+    dashboards:
+      default_home_dashboard_path: /var/lib/grafana/dashboards/pcs/pcs_dashboard.json
+
+  # Auto-provision the PCS dashboard from a ConfigMap so it survives pod
+  # restarts without manual re-import.
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: pcs
+          orgId: 1
+          folder: "PCS Operations"
+          type: file
+          disableDeletion: false
+          editable: true
+          options:
+            path: /var/lib/grafana/dashboards/pcs
+
+  # Create the ConfigMap via:
+  #   kubectl create configmap pcs-dashboard \
+  #     --from-file=pcs_dashboard.json=monitoring/grafana/pcs_dashboard.json \
+  #     -n monitoring
+  dashboardsConfigMaps:
+    pcs: pcs-dashboard
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# ─── Alertmanager ────────────────────────────────────────────────────────────
+alertmanager:
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp2
+          resources:
+            requests:
+              storage: 2Gi
+
+  # Wire up Slack routing here — replace with your actual webhook.
+  # A more complete config (PagerDuty, email) belongs in a separate
+  # alertmanager-secret.yaml (Week 9 work).
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      group_by: [alertname, severity, namespace]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      receiver: slack-pcs
+      routes:
+        - matchers: [severity="critical"]
+          receiver: slack-pcs
+          repeat_interval: 1h
+    receivers:
+      - name: slack-pcs
+        slack_configs:
+          - api_url: "${SLACK_WEBHOOK_URL}"   # injected from Kubernetes Secret
+            channel: "#pcs-alerts"
+            title: '{{ template "slack.default.title" . }}'
+            text: '{{ template "slack.default.text" . }}'
+            send_resolved: true
+
+# ─── Supporting exporters ─────────────────────────────────────────────────────
+nodeExporter:
+  enabled: true    # OS-level CPU, memory, disk metrics per EKS node
+
+kubeStateMetrics:
+  enabled: true    # Deployment, Pod, HPA state metrics
+
+# Disable components not relevant to this stack yet
+kubeControllerManager:
+  enabled: false   # EKS manages the control plane; metrics not accessible
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false

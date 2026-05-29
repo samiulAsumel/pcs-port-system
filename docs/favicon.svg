@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Deep obsidian background -->
+  <rect width="32" height="32" rx="7" fill="#050408"/>
+  <!-- Anchor ring -->
+  <circle cx="16" cy="9.5" r="2.8" stroke="#F59E0B" stroke-width="1.8"/>
+  <!-- Anchor shaft -->
+  <line x1="16" y1="12.3" x2="16" y2="26" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Anchor crossbar -->
+  <line x1="7" y1="17" x2="25" y2="17" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Anchor bottom curve (arms curl up) -->
+  <path d="M8 26 C8 22 10 21 11 21" stroke="#F59E0B" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M24 26 C24 22 22 21 21 21" stroke="#F59E0B" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <!-- Teal water line accent -->
+  <path d="M6 28 Q10 26.5 16 28 Q22 29.5 26 28" stroke="#06B6D4" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.6"/>
+</svg>

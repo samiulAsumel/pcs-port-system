@@ -1,0 +1,65 @@
+# =============================================================================
+# Docker build context exclusions for backend/
+#
+# These patterns are relative to backend/ (the build context directory).
+# Excluding unnecessary files reduces context transfer time and prevents
+# secrets from being baked into the image.
+# =============================================================================
+
+# ── Python bytecode and caches ────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# ── Test artefacts ────────────────────────────────────────────────────────────
+tests/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ── Type-checking and linting caches ─────────────────────────────────────────
+.mypy_cache/
+.ruff_cache/
+
+# ── Secrets — NEVER bake these into a Docker image ───────────────────────────
+.env
+.env.*
+!.env.example          # keep the example file (no secrets, useful for docs)
+config/infra_output.json   # terraform output; contains RDS/Redis endpoints + ARNs
+
+# ── Version control ───────────────────────────────────────────────────────────
+# .git is in the project root, not inside backend/, so this is a belt-and-
+# suspenders exclusion in case someone moves the Dockerfile.
+.git/
+.gitignore
+
+# ── Local virtual environments ────────────────────────────────────────────────
+# The image uses /opt/venv built during the builder stage, never a local venv.
+.venv/
+venv/
+env/
+
+# ── IDE and editor files ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Documentation ─────────────────────────────────────────────────────────────
+*.md
+!CHANGELOG.md    # keep changelog if it exists (useful for /health/version endpoint)
+
+# ── The Dockerfile and this file itself ───────────────────────────────────────
+Dockerfile
+.dockerignore

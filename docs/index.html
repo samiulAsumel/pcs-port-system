@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCS — Port Community System | Saudi Ports Digital Transformation</title>
+  <meta name="description" content="Enterprise port community system for King Abdulaziz Port, Dammam. Real-time vessel tracking, ZATCA customs integration, and container lifecycle management. Saudi Vision 2030." />
+  <meta name="theme-color" content="#F59E0B" />
+  <meta property="og:title" content="PCS — Port Community System | Saudi Ports" />
+  <meta property="og:description" content="Enterprise digital transformation for Gulf seaport operations. Built for King Abdulaziz Port, Dammam." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+
+<div class="reading-progress" role="progressbar" aria-hidden="true"></div>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAVIGATION
+     ═══════════════════════════════════════════════════════════ -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+
+    <a href="#hero" class="nav-logo" aria-label="PCS Home">
+      <div class="logo-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="5" r="3"/>
+          <line x1="12" y1="8" x2="12" y2="22"/>
+          <path d="M5 22s2-5 7-5 7 5 7 5"/>
+          <line x1="5" y1="15" x2="19" y2="15"/>
+        </svg>
+      </div>
+      <span class="logo-text">PCS <span>Dammam</span></span>
+    </a>
+
+    <ul class="nav-links" role="list">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#stack">Tech Stack</a></li>
+      <li><a href="#quickstart">Quick Start</a></li>
+      <li><a href="#api">API Ref</a></li>
+      <li><a href="#changelog">Changelog</a></li>
+    </ul>
+
+    <div class="nav-cta">
+      <span class="nav-badge" aria-label="Live version 1.0.0">Live v1.0.0</span>
+      <a href="https://github.com/samiulAsumel/pcs-port-system" class="btn btn-secondary" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0112 6.8c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg>
+        GitHub
+      </a>
+      <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-label="Mobile navigation">
+  <a href="#overview">Overview</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#features">Features</a>
+  <a href="#stack">Tech Stack</a>
+  <a href="#quickstart">Quick Start</a>
+  <a href="#api">API Reference</a>
+  <a href="#changelog">Changelog</a>
+  <a href="#contributing">Contributing</a>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MAIN
+     ═══════════════════════════════════════════════════════════ -->
+<main id="main-content">
+
+<!-- ── HERO ──────────────────────────────────────────────────────────────── -->
+<section id="hero" aria-label="Hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-grid" aria-hidden="true"></div>
+
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        Saudi Vision 2030 · National Transport &amp; Logistics Strategy
+      </div>
+
+      <h1>Port Community<br><span class="accent">System</span></h1>
+
+      <p class="hero-desc">
+        Enterprise digital transformation for <strong>King Abdulaziz Port, Dammam</strong>.
+        Single API connecting shipping lines, freight forwarders, ZATCA customs,
+        and port authority in real time.
+      </p>
+
+      <div class="hero-badges" aria-label="Technology stack">
+        <span class="badge python">Python 3.12</span>
+        <span class="badge fastapi">FastAPI</span>
+        <span class="badge react">React 18</span>
+        <span class="badge postgres">PostgreSQL 16</span>
+        <span class="badge kafka">Apache Kafka</span>
+        <span class="badge redis">Redis 7</span>
+        <span class="badge k8s">Kubernetes EKS</span>
+        <span class="badge terraform">Terraform</span>
+        <span class="badge aws">AWS me-south-1</span>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#quickstart" class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Quick Start
+        </a>
+        <a href="API_DOCUMENTATION.md" class="btn btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          API Docs
+        </a>
+        <a href="https://github.com/samiulAsumel/pcs-port-system" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0112 6.8c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-visual" role="region" aria-label="System architecture overview">
+      <div class="arch-preview">
+        <div class="arch-title">
+          System Architecture
+          <span class="live">Operational</span>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-node highlight-gold" data-tip="AWS ALB — SSL termination, WAF">
+            <span class="icon">🌐</span>
+            <span class="label">ALB</span>
+            <span class="sub">HTTPS · WAF</span>
+          </div>
+        </div>
+
+        <div class="arch-connector">
+          <svg width="2" height="18" viewBox="0 0 2 18"><line x1="1" y1="0" x2="1" y2="18" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-node highlight-teal" data-tip="FastAPI Pod 1">
+            <span class="icon">🐍</span>
+            <span class="label">API Pod</span>
+            <span class="sub">FastAPI</span>
+          </div>
+          <div class="arch-node highlight-teal" data-tip="FastAPI Pod 2">
+            <span class="icon">🐍</span>
+            <span class="label">API Pod</span>
+            <span class="sub">FastAPI</span>
+          </div>
+          <div class="arch-node highlight-teal" data-tip="FastAPI Pod 3">
+            <span class="icon">🐍</span>
+            <span class="label">API Pod</span>
+            <span class="sub">FastAPI</span>
+          </div>
+        </div>
+
+        <div class="arch-connector">
+          <svg width="2" height="18" viewBox="0 0 2 18"><line x1="1" y1="0" x2="1" y2="18" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-node highlight-gold" data-tip="RDS PostgreSQL 16 Multi-AZ">
+            <span class="icon">🐘</span>
+            <span class="label">RDS PG</span>
+            <span class="sub">Multi-AZ</span>
+          </div>
+          <div class="arch-node" data-tip="ElastiCache Redis 7">
+            <span class="icon">⚡</span>
+            <span class="label">Redis</span>
+            <span class="sub">Cache</span>
+          </div>
+          <div class="arch-node highlight-green" data-tip="Amazon MSK Kafka 3.6 · 6 topics">
+            <span class="icon">📡</span>
+            <span class="label">Kafka</span>
+            <span class="sub">6 Topics</span>
+          </div>
+        </div>
+
+        <div class="arch-metrics" aria-label="Key metrics">
+          <div class="arch-metric">
+            <span class="val">99.9%</span>
+            <span class="lbl">Uptime SLA</span>
+          </div>
+          <div class="arch-metric">
+            <span class="val">&lt;50ms</span>
+            <span class="lbl">P50 Latency</span>
+          </div>
+          <div class="arch-metric">
+            <span class="val">30</span>
+            <span class="lbl">REST APIs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS BAND ─────────────────────────────────────────────────────────── -->
+<section id="stats" aria-label="Key metrics">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <div class="stat-number" data-target="2" data-suffix="M+" aria-label="2 million plus TEUs annually">0</div>
+        <div class="stat-label">TEUs / year handled</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-1">
+        <div class="stat-number" data-target="30" data-suffix=" APIs" aria-label="30 REST API endpoints">0</div>
+        <div class="stat-label">REST endpoints</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-2">
+        <div class="stat-number" data-target="12" data-suffix=" rules" aria-label="12 Prometheus alert rules">0</div>
+        <div class="stat-label">Prometheus alerts</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-3">
+        <div class="stat-number" data-target="10" data-suffix=" wk" aria-label="10 week full-stack build">0</div>
+        <div class="stat-label">Full-stack build</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── OVERVIEW ───────────────────────────────────────────────────────────── -->
+<section id="overview" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Why PCS Exists</span>
+      <h2>One API for the Entire Port Ecosystem</h2>
+      <p>Before PCS, a single vessel arrival triggered 12+ manual data exchanges between stakeholders. Average cargo dwell time: 5.2 days. Saudi Vision 2030 targets 24 hours.</p>
+    </div>
+
+    <div class="overview-grid reveal">
+      <div>
+        <h3>The Problem</h3>
+        <div class="alert danger">
+          <span class="alert-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+          <div class="alert-body">
+            <strong>Before PCS:</strong> Shipping lines faxed manifests. Customs officers re-typed data. Freight forwarders called the terminal by phone to check container status. Each stakeholder maintained separate bilateral data feeds — 12+ integrations per shipping line.
+          </div>
+        </div>
+        <div style="margin-top:1.5rem">
+          <div class="progress-row">
+            <div class="progress-label">
+              <span>Average dwell time (before)</span>
+              <code class="bad">5.2 days</code>
+            </div>
+            <div class="progress-track"><div class="progress-fill bad" style="width:87%"></div></div>
+          </div>
+          <div class="progress-row" style="margin-top:1rem">
+            <div class="progress-label">
+              <span>Target dwell time (Vision 2030)</span>
+              <code class="good">24 hours</code>
+            </div>
+            <div class="progress-track"><div class="progress-fill good" style="width:19%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3>The Solution</h3>
+        <div class="alert success">
+          <span class="alert-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div class="alert-body">
+            <strong>With PCS:</strong> One authenticated API. Real-time vessel arrivals via AIS. Automatic customs declarations via ZATCA Fasah. Container status from discharge to gate-out. All stakeholders see the same data, simultaneously.
+          </div>
+        </div>
+        <div class="check-list" style="margin-top:1.5rem">
+          <div class="check-item">ZATCA Fasah Single Window — 100% electronic customs declarations</div>
+          <div class="check-item">AIS feed updated every 15 minutes — real vessel ETAs</div>
+          <div class="check-item">ISO 6346 container tracking from discharge to delivery</div>
+          <div class="check-item">MAWANI-compliant 72-hour pre-arrival notifications</div>
+          <div class="check-item">Saudi PDPL compliant — data residency in me-south-1 (Bahrain)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ARCHITECTURE ───────────────────────────────────────────────────────── -->
+<section id="architecture" class="section" style="background:var(--bg-panel)">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">System Design</span>
+      <h2>Architecture &amp; Data Flows</h2>
+      <p>Event-driven microservices on AWS EKS with Kafka as the backbone, RDS PostgreSQL for persistence, and ElastiCache Redis for session and rate management.</p>
+    </div>
+
+    <div class="arch-diagram reveal" aria-label="System architecture diagram">
+      <div class="flow-section-title">System Layers</div>
+      <div class="flow-diagram">
+
+        <div class="flow-row">
+          <div class="flow-node gold" data-tip="Shipping lines submit vessel calls and manifests">
+            <span class="fn-icon">🚢</span>
+            <span class="fn-label">Shipping Lines</span>
+          </div>
+          <div class="flow-arrow">·</div>
+          <div class="flow-node gold" data-tip="Freight forwarders file customs declarations">
+            <span class="fn-icon">📦</span>
+            <span class="fn-label">Freight Forwarders</span>
+          </div>
+          <div class="flow-arrow">·</div>
+          <div class="flow-node gold" data-tip="Customs officers review manifests, place holds">
+            <span class="fn-icon">🛃</span>
+            <span class="fn-label">Customs Officers</span>
+          </div>
+          <div class="flow-arrow">·</div>
+          <div class="flow-node gold" data-tip="Port operators update vessel status, manage berths">
+            <span class="fn-icon">⚓</span>
+            <span class="fn-label">Port Authority</span>
+          </div>
+          <div class="flow-arrow">·</div>
+          <div class="flow-node" data-tip="Trucking companies poll container availability">
+            <span class="fn-icon">🚛</span>
+            <span class="fn-label">Trucking Cos.</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin:.5rem 0;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono)">HTTPS · JWT · API Key</span>
+          <svg width="2" height="28" viewBox="0 0 2 28" style="opacity:.3"><line x1="1" y1="0" x2="1" y2="28" stroke="#C4A96A" stroke-width="1.5" stroke-dasharray="5 3"/></svg>
+        </div>
+
+        <div class="flow-row" style="justify-content:center">
+          <div class="flow-node teal" style="min-width:160px" data-tip="AWS ALB — SSL termination, WAF rules">
+            <span class="fn-icon">🌐</span>
+            <span class="fn-label">AWS ALB</span>
+            <span class="fn-sub">SSL · WAF · HTTP→HTTPS</span>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node teal" style="min-width:220px" data-tip="EKS cluster: 3–10 FastAPI pods, HPA on CPU 70%">
+            <span class="fn-icon">☸️</span>
+            <span class="fn-label">EKS — pcs-api (FastAPI)</span>
+            <span class="fn-sub">HPA: 3–10 pods · Rolling update maxUnavailable=0</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin:.5rem 0">
+          <svg width="2" height="28" viewBox="0 0 2 28" style="opacity:.3"><line x1="1" y1="0" x2="1" y2="28" stroke="#C4A96A" stroke-width="1.5" stroke-dasharray="5 3"/></svg>
+        </div>
+
+        <div class="flow-row" style="justify-content:center">
+          <div class="flow-node gold" data-tip="RDS PostgreSQL 16 Multi-AZ · pcs_core + pcs_audit">
+            <span class="fn-icon">🐘</span>
+            <span class="fn-label">RDS PostgreSQL 16</span>
+            <span class="fn-sub">Multi-AZ · pcs_core · pcs_audit</span>
+          </div>
+          <div class="flow-arrow">·</div>
+          <div class="flow-node" data-tip="ElastiCache Redis 7 · Sessions, rate limits, AIS cache">
+            <span class="fn-icon">⚡</span>
+            <span class="fn-label">ElastiCache Redis</span>
+            <span class="fn-sub">Sessions · Cache · Rate limits</span>
+          </div>
+          <div class="flow-arrow">·</div>
+          <div class="flow-node green" data-tip="Amazon MSK Kafka 3.6 · 3 brokers · 6 topics · SASL/SCRAM-512">
+            <span class="fn-icon">📡</span>
+            <span class="fn-label">Amazon MSK Kafka</span>
+            <span class="fn-sub">6 topics · SASL/SCRAM · KMS</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin:.5rem 0">
+          <svg width="2" height="28" viewBox="0 0 2 28" style="opacity:.3"><line x1="1" y1="0" x2="1" y2="28" stroke="#C4A96A" stroke-width="1.5" stroke-dasharray="5 3"/></svg>
+        </div>
+
+        <div class="flow-row" style="justify-content:center">
+          <div class="flow-node" data-tip="AIS feed · 15-minute polling via NAT Gateway">
+            <span class="fn-icon">📶</span>
+            <span class="fn-label">AIS Feed</span>
+            <span class="fn-sub">15 min · MarineTraffic</span>
+          </div>
+          <div class="flow-arrow">·</div>
+          <div class="flow-node" data-tip="ZATCA Fasah Single Window · OAuth2 · Webhooks">
+            <span class="fn-icon">🛂</span>
+            <span class="fn-label">ZATCA Fasah</span>
+            <span class="fn-sub">OAuth2 · Webhooks · SADAN</span>
+          </div>
+          <div class="flow-arrow">·</div>
+          <div class="flow-node purple" data-tip="kube-prometheus-stack · 12 alert rules · 11-panel dashboard">
+            <span class="fn-icon">📊</span>
+            <span class="fn-label">Prometheus · Grafana</span>
+            <span class="fn-sub">12 alerts · 10 metrics</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="flow-cards">
+      <div class="flow-card reveal">
+        <div class="flow-card-icon">🚢</div>
+        <h3>Vessel Pre-Arrival Flow</h3>
+        <p style="font-size:.8rem">Agent submits ETA → PCS validates 72h lead time → Kafka <code>vessel.arrivals</code> event → Berth planner notified → AIS feed begins tracking → VTS records ATA → Status: <code>AT_ANCHORAGE</code></p>
+      </div>
+      <div class="flow-card reveal reveal-delay-1">
+        <div class="flow-card-icon">🛃</div>
+        <h3>Customs Clearance Flow</h3>
+        <p style="font-size:.8rem">Manifest <code>ACCEPTED</code> → POST <code>/customs/submit</code> → ZATCA OAuth2 token (Redis-cached) → Declaration submitted → Webhook <code>CLEARED</code> → Containers released → Kafka <code>container.releases</code></p>
+      </div>
+      <div class="flow-card reveal reveal-delay-2">
+        <div class="flow-card-icon">📦</div>
+        <h3>Container Release Flow</h3>
+        <p style="font-size:.8rem"><code>CUSTOMS_CLEARED</code> → Duty paid → <code>AVAILABLE_FOR_PICKUP</code> → SMS notification via Unifonic → Truck gate-in → <code>GATE_OUT</code> → <code>DELIVERED</code> confirmed</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ───────────────────────────────────────────────────────────── -->
+<section id="features" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Platform Capabilities</span>
+      <h2>Everything Port Operations Needs</h2>
+      <p>Ten integrated modules covering the complete port community workflow from vessel pre-arrival to container delivery.</p>
+    </div>
+
+    <div class="features-grid">
+
+      <div class="feature-card reveal">
+        <div class="feature-icon gold" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        </div>
+        <h3>Vessel Call Management</h3>
+        <p>Full lifecycle tracking: pre-arrival notification (72h MAWANI requirement), AIS position updates, berth assignment, status transitions with audit trail. Enforced state machine: EXPECTED → AT_ANCHORAGE → BERTHED → DEPARTED.</p>
+        <span class="feature-tag">IMO · AIS · MAWANI</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <h3>Cargo Manifest Submission</h3>
+        <p>EDIFACT CUSCAR to JSON bridge. ISO 6346 container validation. Dangerous goods (IMDG class + UN number), reefer (temperature setpoint), out-of-gauge cargo. HS code 6–10 digit validation per Saudi ZATCA requirements.</p>
+        <span class="feature-tag">EDIFACT · ISO 6346 · HS Codes</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon gold" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>ZATCA Customs Integration</h3>
+        <p>Direct OAuth2 integration with ZATCA Fasah Single Window. Automatic declaration submission, HMAC-verified webhook callbacks, Redis-cached access tokens, idempotent submission guard. Saudi Customs law compliant.</p>
+        <span class="feature-tag">Fasah · OAuth2 · HMAC-SHA256</span>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+        </div>
+        <h3>AIS Vessel Tracking</h3>
+        <p>MarineTraffic / Spire AIS feed polling every 15 minutes. Vessel position, heading, speed, and ETA updates. Deviation alerting when AIS feed is stale for more than 20 minutes (VesselETAUpdateLag Prometheus alert).</p>
+        <span class="feature-tag">AIS · IMO · MarineTraffic</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon green" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h3>Container Lifecycle Tracking</h3>
+        <p>End-to-end status from MANIFESTED through DISCHARGED, YARD_IN, CUSTOMS_CLEARED, AVAILABLE_FOR_PICKUP, GATE_OUT to DELIVERED. Real-time webhook notifications. ISO 6346 check digit validated at middleware layer.</p>
+        <span class="feature-tag">ISO 6346 · Webhooks · Redis Cache</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon gold" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Zero-Trust Security</h3>
+        <p>JWT (60min) + API key auth. slowapi rate limiting (5/min login, 20/min customs). SQL injection middleware. Immutable audit log (PostgreSQL trigger + INSERT-only role). HSTS, CSP, X-Frame-Options on every response.</p>
+        <span class="feature-tag">OWASP · PDPL · Audit</span>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>Prometheus Monitoring</h3>
+        <p>10 custom port-domain metrics: vessel calls, customs backlog, AIS freshness, DB pool utilisation. 12 alert rules with port-operations context. 11-panel Grafana dashboard. CloudWatch Logs Insights compatible JSON logging.</p>
+        <span class="feature-tag">Prometheus · Grafana · CloudWatch</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon green" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>Event-Driven Architecture</h3>
+        <p>6 Kafka topics with MAWANI/ZATCA compliance-driven retention (14 days for cargo manifests, 30 days for customs declarations). SASL/SCRAM-512 encryption. Customer-managed KMS key. Consumer lag alerting at 1,000 messages.</p>
+        <span class="feature-tag">Kafka MSK · SASL · KMS</span>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon gold" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        </div>
+        <h3>Kubernetes-Native Deployment</h3>
+        <p>EKS with HPA (CPU 70% / Memory 80%), pod anti-affinity across 3 nodes, zero-downtime rolling updates (maxUnavailable=0), ALB Ingress with SSL redirect. Secrets from AWS Secrets Manager. 30-day auto-rotation Lambda.</p>
+        <span class="feature-tag">EKS · HPA · Secrets Manager</span>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <h3>Infrastructure as Code</h3>
+        <p>Complete Terraform for VPC, RDS Multi-AZ, ElastiCache, MSK, EKS in me-south-1 (Bahrain) for Saudi PDPL compliance. S3 remote state + DynamoDB locking. 5-stage CI/CD pipeline with ECR vulnerability scanning.</p>
+        <span class="feature-tag">Terraform · AWS · GitHub Actions</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── TECH STACK ─────────────────────────────────────────────────────────── -->
+<section id="stack" class="section" style="background:var(--bg-panel)">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Technology Stack</span>
+      <h2>Enterprise-Grade Components</h2>
+      <p>Every technology chosen for production reliability in a 24/7 port operations environment.</p>
+    </div>
+
+    <div class="stack-grid">
+      <div class="stack-card reveal">
+        <div class="stack-logo">🐍</div>
+        <div class="stack-info">
+          <h4>Python 3.12</h4>
+          <span class="version">3.12 LTS</span>
+          <p>Async-first runtime. <code>asyncio</code> + <code>asyncpg</code> for non-blocking I/O across all DB, Redis, and Kafka calls.</p>
+        </div>
+      </div>
+      <div class="stack-card reveal reveal-delay-1">
+        <div class="stack-logo">⚡</div>
+        <div class="stack-info">
+          <h4>FastAPI 0.115</h4>
+          <span class="version">0.115</span>
+          <p>Pydantic v2 schema validation on every request/response. Auto-generated OpenAPI. Async route handlers throughout.</p>
+        </div>
+      </div>
+      <div class="stack-card reveal reveal-delay-2">
+        <div class="stack-logo">⚛️</div>
+        <div class="stack-info">
+          <h4>React 18</h4>
+          <span class="version">18 + TypeScript</span>
+          <p>Stakeholder portals: shipping agent dashboard, customs queue, container tracker. React Query for server state.</p>
+        </div>
+      </div>
+      <div class="stack-card reveal">
+        <div class="stack-logo">🐘</div>
+        <div class="stack-info">
+          <h4>PostgreSQL 16</h4>
+          <span class="version">16 on RDS Multi-AZ</span>
+          <p>ACID transactions for vessel calls and manifests. Separate <code>pcs_audit</code> database with immutability trigger + INSERT-only role.</p>
+        </div>
+      </div>
+      <div class="stack-card reveal reveal-delay-1">
+        <div class="stack-logo">🔴</div>
+        <div class="stack-info">
+          <h4>Redis 7</h4>
+          <span class="version">7 on ElastiCache</span>
+          <p>JWT blacklist, API key lookup, rate limit counters, AIS position cache, ZATCA OAuth2 token cache.</p>
+        </div>
+      </div>
+      <div class="stack-card reveal reveal-delay-2">
+        <div class="stack-logo">🟨</div>
+        <div class="stack-info">
+          <h4>Apache Kafka 3.6</h4>
+          <span class="version">3.6 on Amazon MSK</span>
+          <p>6 compliance-driven topics. SASL/SCRAM-512. Customer KMS. <code>auto.create.topics.enable=false</code> in production.</p>
+        </div>
+      </div>
+      <div class="stack-card reveal">
+        <div class="stack-logo">☸️</div>
+        <div class="stack-info">
+          <h4>Kubernetes (EKS)</h4>
+          <span class="version">EKS me-south-1</span>
+          <p>3-node cluster, HPA, ALB Ingress, pod anti-affinity. Zero-downtime rolling updates. Helm for monitoring stack.</p>
+        </div>
+      </div>
+      <div class="stack-card reveal reveal-delay-1">
+        <div class="stack-logo">🟣</div>
+        <div class="stack-info">
+          <h4>Terraform 1.7</h4>
+          <span class="version">1.7 + S3 state</span>
+          <p>4 modules: vpc → rds → redis → kafka. S3 remote state + DynamoDB lock. Bahrain region for PDPL compliance.</p>
+        </div>
+      </div>
+      <div class="stack-card reveal reveal-delay-2">
+        <div class="stack-logo">📊</div>
+        <div class="stack-info">
+          <h4>Prometheus + Grafana</h4>
+          <span class="version">kube-prometheus-stack</span>
+          <p>15s scrape interval, 30-day retention, 12 alert rules, 11-panel dashboard with Saudi port domain context.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── QUICK START ────────────────────────────────────────────────────────── -->
+<section id="quickstart" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Developer Experience</span>
+      <h2>Up and Running in 5 Commands</h2>
+      <p>The full stack — PostgreSQL, Redis, Kafka, and FastAPI — runs locally via Docker Compose. Saudi port seed data included.</p>
+    </div>
+
+    <div class="quickstart-inner">
+      <div class="steps-list reveal">
+        <div class="step">
+          <div class="step-num"></div>
+          <div class="step-body">
+            <h4>Clone &amp; Configure</h4>
+            <p>Copy the two environment files and fill in values (defaults work for local development).</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num"></div>
+          <div class="step-body">
+            <h4>Start All Services</h4>
+            <p>Docker Compose starts PostgreSQL 16, Redis 7, Zookeeper, Kafka, Kafka UI, and FastAPI — all with health checks.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num"></div>
+          <div class="step-body">
+            <h4>Run Migrations</h4>
+            <p>Alembic creates all tables: vessel_calls, cargo_manifests, cargo_items, users, stakeholders, container_events, notifications.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num"></div>
+          <div class="step-body">
+            <h4>Load Saudi Port Seed Data</h4>
+            <p>Inserts 5 stakeholders, 7 users, 10 vessel calls (all statuses), 3 cargo manifests, 7 containers including dangerous goods and reefer.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num"></div>
+          <div class="step-body">
+            <h4>Open API Docs</h4>
+            <p>FastAPI's interactive Swagger UI at port 8000. Log in as <code>orient_admin</code> with password <code>DevP@ss2024!</code> to try all endpoints.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="terminal reveal reveal-delay-2" role="region" aria-label="Quick start terminal commands">
+        <div class="terminal-header">
+          <div class="terminal-dots"><span></span><span></span><span></span></div>
+          <span class="terminal-title">bash — pcs-port-system</span>
+          <button class="terminal-copy" data-copy="terminal-commands" aria-label="Copy commands">Copy</button>
+        </div>
+        <div class="terminal-body" id="terminal-commands">
+          <span class="line"><span class="comment"># 1. Clone and configure</span></span>
+          <span class="line"><span class="prompt">$ </span><span class="cmd">git clone https://github.com/samiulAsumel/pcs-port-system.git</span></span>
+          <span class="line"><span class="prompt">$ </span><span class="cmd">cd pcs-port-system</span></span>
+          <span class="line"><span class="prompt">$ </span><span class="cmd">cp .env.example .env &amp;&amp; cp backend/.env.example backend/.env</span></span>
+          <span class="line"> </span>
+          <span class="line"><span class="comment"># 2. Start all services</span></span>
+          <span class="line"><span class="prompt">$ </span><span class="cmd">docker compose up --build -d</span></span>
+          <span class="line"><span class="out">✓ postgres  healthy</span></span>
+          <span class="line"><span class="out">✓ redis     healthy</span></span>
+          <span class="line"><span class="out">✓ kafka     healthy</span></span>
+          <span class="line"><span class="out">✓ pcs-api   healthy</span></span>
+          <span class="line"> </span>
+          <span class="line"><span class="comment"># 3. Run database migrations</span></span>
+          <span class="line"><span class="prompt">$ </span><span class="cmd">docker compose exec pcs-api alembic upgrade head</span></span>
+          <span class="line"><span class="out">Running upgrade ... 003_notifications</span></span>
+          <span class="line"> </span>
+          <span class="line"><span class="comment"># 4. Load Saudi port seed data</span></span>
+          <span class="line"><span class="prompt">$ </span><span class="cmd">docker compose exec pcs-api python scripts/seed_dev_data.py</span></span>
+          <span class="line"><span class="out">✓ 5 stakeholders  ✓ 7 users  ✓ 10 vessel calls</span></span>
+          <span class="line"><span class="out">✓ 3 cargo manifests  ✓ 7 containers</span></span>
+          <span class="line"> </span>
+          <span class="line"><span class="comment"># 5. Open API documentation</span></span>
+          <span class="line"><span class="prompt">$ </span><span class="cmd">open http://localhost:8000/docs</span></span>
+          <span class="line"><span class="out"># Kafka UI: http://localhost:8080</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="arch-diagram reveal" style="margin-top:2rem">
+      <div class="flow-section-title">Local Service URLs</div>
+      <div class="service-urls">
+        <div class="service-url-card">
+          <span class="s-icon">🐍</span>
+          <span class="s-url">:8000/docs</span>
+          <span class="s-desc">FastAPI Swagger UI</span>
+        </div>
+        <div class="service-url-card">
+          <span class="s-icon">🟨</span>
+          <span class="s-url">:8080</span>
+          <span class="s-desc">Kafka UI</span>
+        </div>
+        <div class="service-url-card">
+          <span class="s-icon">🐘</span>
+          <span class="s-url">:5432</span>
+          <span class="s-desc">PostgreSQL (pcs_app)</span>
+        </div>
+        <div class="service-url-card">
+          <span class="s-icon">🔴</span>
+          <span class="s-url">:6379</span>
+          <span class="s-desc">Redis</span>
+        </div>
+        <div class="service-url-card">
+          <span class="s-icon">✅</span>
+          <span class="s-url" style="color:var(--emerald)">:8000/health</span>
+          <span class="s-desc">Health check</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── API REFERENCE ──────────────────────────────────────────────────────── -->
+<section id="api" class="section" style="background:var(--bg-panel)">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">API Reference</span>
+      <h2>REST Endpoints</h2>
+      <p>All endpoints require authentication (JWT Bearer token or X-API-Key header). Production base URL: <code>https://api.pcs.portauthority.sa</code></p>
+    </div>
+
+    <div class="api-layout">
+      <nav class="api-sidebar" aria-label="API endpoint navigation">
+        <div class="api-nav-group">
+          <span class="api-nav-group-label">Authentication</span>
+          <button class="api-nav-link active" data-endpoint="ep-login"><span class="method-badge post">POST</span> /auth/login</button>
+          <button class="api-nav-link" data-endpoint="ep-refresh"><span class="method-badge post">POST</span> /auth/refresh</button>
+          <button class="api-nav-link" data-endpoint="ep-logout"><span class="method-badge post">POST</span> /auth/logout</button>
+        </div>
+        <div class="api-nav-group">
+          <span class="api-nav-group-label">Vessel Calls</span>
+          <button class="api-nav-link" data-endpoint="ep-vessels-list"><span class="method-badge get">GET</span> /vessels/</button>
+          <button class="api-nav-link" data-endpoint="ep-vessels-create"><span class="method-badge post">POST</span> /vessels/</button>
+          <button class="api-nav-link" data-endpoint="ep-vessels-upcoming"><span class="method-badge get">GET</span> /vessels/upcoming</button>
+          <button class="api-nav-link" data-endpoint="ep-vessels-status"><span class="method-badge patch">PATCH</span> /vessels/{id}/status</button>
+        </div>
+        <div class="api-nav-group">
+          <span class="api-nav-group-label">Containers</span>
+          <button class="api-nav-link" data-endpoint="ep-container-track"><span class="method-badge get">GET</span> /containers/{number}</button>
+          <button class="api-nav-link" data-endpoint="ep-container-search"><span class="method-badge get">GET</span> /containers/search</button>
+        </div>
+        <div class="api-nav-group">
+          <span class="api-nav-group-label">Customs</span>
+          <button class="api-nav-link" data-endpoint="ep-customs-submit"><span class="method-badge post">POST</span> /customs/submit/{id}</button>
+          <button class="api-nav-link" data-endpoint="ep-customs-status"><span class="method-badge get">GET</span> /customs/status/{id}</button>
+        </div>
+      </nav>
+
+      <div class="api-content" id="api-content">
+
+        <!-- Login -->
+        <div class="endpoint-card open" id="ep-login">
+          <div class="endpoint-header" role="button" aria-expanded="true" tabindex="0">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/v1/auth/login</span>
+            <span class="endpoint-summary">Authenticate and receive JWT tokens</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Request</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+              <button class="endpoint-tab" data-tab="errors">Errors</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <p style="font-size:.82rem;margin-bottom:1rem">Rate limited to <strong>5 requests/minute per IP</strong>. Account locks after 5 consecutive failures (15-minute lockout).</p>
+              <div class="terminal">
+                <div class="terminal-header"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="terminal-title">curl</span><button class="terminal-copy" data-copy="login-ex" aria-label="Copy">Copy</button></div>
+                <div class="terminal-body" id="login-ex">
+                  <span class="line"><span class="cmd">curl -X POST https://api.pcs.portauthority.sa/api/v1/auth/login \</span></span>
+                  <span class="line"><span class="cmd">  -H "Content-Type: application/json" \</span></span>
+                  <span class="line"><span class="cmd">  -d '{"username": "orient_agent_1", "password": "Str0ng!Pass#2024"}'</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="code-block" style="font-size:.78rem;line-height:1.8">
+<span class="key">"access_token"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</span>,<br>
+<span class="key">"refresh_token"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</span>,<br>
+<span class="key">"token_type"</span>: <span class="str">"bearer"</span>,<br>
+<span class="key">"expires_in"</span>: <span class="num">3600</span>,<br>
+<span class="key">"user"</span>: { <span class="key">"role"</span>: <span class="str">"AGENT"</span>, <span class="key">"stakeholder_id"</span>: <span class="str">"11000000-..."</span> }
+              </div>
+            </div>
+            <div class="endpoint-pane" data-pane="errors">
+              <div class="alert warning"><span class="alert-icon">⚠</span><div class="alert-body"><strong>401</strong> — <code>invalid_credentials</code>: wrong username or password.</div></div>
+              <div class="alert danger"><span class="alert-icon">🔒</span><div class="alert-body"><strong>423</strong> — <code>account_locked</code>: 5 consecutive failures. Includes <code>retry_after_seconds</code>.</div></div>
+              <div class="alert info"><span class="alert-icon">⏱</span><div class="alert-body"><strong>429</strong> — <code>rate_limit_exceeded</code>: 5 attempts/minute/IP.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vessel Create -->
+        <div class="endpoint-card" id="ep-vessels-create">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/v1/vessels/</span>
+            <span class="endpoint-summary">Register pre-arrival notification</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Request</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+              <button class="endpoint-tab" data-tab="errors">Errors</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <p style="font-size:.82rem;margin-bottom:1rem"><strong>Roles:</strong> AGENT (own stakeholder), OPERATOR, ADMIN. ETA must be ≥ 24 hours from submission. MAWANI requires 72 hours for vessels over 10,000 GT.</p>
+              <div class="terminal">
+                <div class="terminal-header"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="terminal-title">curl — Vessel: AL-KHAFJI · IMO: 9876543</span><button class="terminal-copy" data-copy="vessel-ex" aria-label="Copy">Copy</button></div>
+                <div class="terminal-body" id="vessel-ex">
+                  <span class="line"><span class="cmd">curl -X POST .../api/v1/vessels/ \</span></span>
+                  <span class="line"><span class="cmd">  -H "X-API-Key: pcs_a3f8b2c1..." \</span></span>
+                  <span class="line"><span class="cmd">  -d '{ "imo_number": "9876543", "vessel_name": "AL-KHAFJI",</span></span>
+                  <span class="line"><span class="cmd">        "gross_tonnage": 52000, "eta": "2026-06-15T06:00:00Z",</span></span>
+                  <span class="line"><span class="cmd">        "purpose": "IMPORT", "shipping_agent_id": "11000000-..." }'</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="code-block" style="font-size:.78rem;line-height:1.8">
+<span class="key">"id"</span>: <span class="str">"22000000-0000-0000-0000-000000000099"</span>,<br>
+<span class="key">"status"</span>: <span class="str">"EXPECTED"</span>,<br>
+<span class="key">"ata"</span>: <span class="num">null</span>, <span class="key">"berth_assigned"</span>: <span class="num">null</span>
+              </div>
+            </div>
+            <div class="endpoint-pane" data-pane="errors">
+              <div class="alert danger"><span class="alert-icon">✕</span><div class="alert-body"><strong>422</strong> — <code>validation_error</code>: IMO must be exactly 7 digits. ETD must follow ETA.</div></div>
+              <div class="alert warning"><span class="alert-icon">⚠</span><div class="alert-body"><strong>409</strong> — <code>duplicate_vessel_call</code>: active call already exists for this IMO + voyage.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Container Track -->
+        <div class="endpoint-card" id="ep-container-track">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/v1/containers/{container_number}</span>
+            <span class="endpoint-summary">Track container status — 60 req/min per IP</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Request</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <p style="font-size:.82rem;margin-bottom:1rem">Container number must be ISO 6346: 3 owner letters + category (U/J/Z) + 6 serial digits + 1 check digit. Validated at middleware layer.</p>
+              <div class="terminal">
+                <div class="terminal-header"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="terminal-title">curl — Container: TCKU3953430</span><button class="terminal-copy" data-copy="container-ex" aria-label="Copy">Copy</button></div>
+                <div class="terminal-body" id="container-ex">
+                  <span class="line"><span class="cmd">curl .../api/v1/containers/TCKU3953430 \</span></span>
+                  <span class="line"><span class="cmd">  -H "X-API-Key: pcs_a3f8b2c1..."</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="code-block" style="font-size:.78rem;line-height:1.8">
+<span class="key">"container_number"</span>: <span class="str">"TCKU3953430"</span>,<br>
+<span class="key">"current_status"</span>: <span class="str">"CUSTOMS_CLEARED"</span>,<br>
+<span class="key">"location"</span>: <span class="str">"Block C, Row 14, Tier 2"</span>,<br>
+<span class="key">"consignee_name"</span>: <span class="str">"Al-Jazirah Electronics Co."</span>,<br>
+<span class="key">"vessel_name"</span>: <span class="str">"AL-KHAFJI"</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customs Submit -->
+        <div class="endpoint-card" id="ep-customs-submit">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/v1/customs/submit/{manifest_id}</span>
+            <span class="endpoint-summary">Submit manifest to ZATCA Fasah — 20 req/min per stakeholder</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Request</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <div class="alert info"><span class="alert-icon">ℹ</span><div class="alert-body">Idempotent — safe to call multiple times. If a ZATCA reference already exists in Redis, it is returned without a duplicate submission.</div></div>
+              <p style="font-size:.82rem;margin:.75rem 0">Manifest must be in <code>ACCEPTED</code> status. Triggers OAuth2 token fetch (cached in Redis), builds ZATCA declaration, and submits to Fasah API.</p>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="code-block" style="font-size:.78rem;line-height:1.8">
+<span class="key">"zatca_reference"</span>: <span class="str">"SADAN-PCS-MAN-2026-0099"</span>,<br>
+<span class="key">"customs_status"</span>: <span class="str">"PENDING"</span>,<br>
+<span class="key">"submitted_at"</span>: <span class="str">"2026-06-12T09:30:00Z"</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auth refresh -->
+        <div class="endpoint-card" id="ep-refresh">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/v1/auth/refresh</span>
+            <span class="endpoint-summary">Exchange refresh token for new access token</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Request</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <p style="font-size:.82rem">Send the refresh token issued at login. Refresh tokens have a <strong>7-day TTL</strong>.</p>
+              <div class="code-block" style="font-size:.8rem;margin-top:.75rem">{ <span class="key">"refresh_token"</span>: <span class="str">"eyJhbGci..."</span> }</div>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="code-block" style="font-size:.8rem;line-height:1.8">
+<span class="key">"access_token"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</span>,<br>
+<span class="key">"token_type"</span>: <span class="str">"bearer"</span>, <span class="key">"expires_in"</span>: <span class="num">3600</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auth logout -->
+        <div class="endpoint-card" id="ep-logout">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/v1/auth/logout</span>
+            <span class="endpoint-summary">Revoke current access token (JTI blacklisted in Redis)</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Request</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <p style="font-size:.82rem">No request body. Send only the <code>Authorization: Bearer &lt;token&gt;</code> header. The JTI claim is extracted and blacklisted in Redis.</p>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="alert success"><span class="alert-icon">✓</span><div class="alert-body"><strong>204 No Content</strong> — token successfully revoked. The JTI entry in Redis auto-expires when the token would have expired naturally.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vessels list -->
+        <div class="endpoint-card" id="ep-vessels-list">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/v1/vessels/?status=EXPECTED&amp;page=1&amp;size=20</span>
+            <span class="endpoint-summary">Paginated vessel call list with filters</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Query Params</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <p style="font-size:.82rem"><code>status</code>: EXPECTED | AT_ANCHORAGE | BERTHED | DEPARTED | CANCELLED<br><code>date_from</code> / <code>date_to</code>: ISO 8601 UTC<br><code>page</code>: 1-based (default 1) · <code>size</code>: 1–100 (default 20)</p>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="code-block" style="font-size:.78rem;line-height:1.8">
+<span class="key">"items"</span>: [ <span class="cmt">/* VesselCallResponse[] */</span> ],<br>
+<span class="key">"total"</span>: <span class="num">47</span>, <span class="key">"page"</span>: <span class="num">1</span>, <span class="key">"pages"</span>: <span class="num">3</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vessels upcoming -->
+        <div class="endpoint-card" id="ep-vessels-upcoming">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/v1/vessels/upcoming</span>
+            <span class="endpoint-summary">Next 48-hour arrivals — Redis cached 60s</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Notes</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <p style="font-size:.82rem">Returns <code>EXPECTED</code> and <code>AT_ANCHORAGE</code> vessels with ETA in the next 48 hours, sorted by ETA ascending. Results Redis-cached for <strong>60 seconds</strong>.</p>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="code-block" style="font-size:.78rem;line-height:1.8">
+[ {<br>
+&nbsp;&nbsp;<span class="key">"vessel_name"</span>: <span class="str">"AL-KHAFJI"</span>,<br>
+&nbsp;&nbsp;<span class="key">"status"</span>: <span class="str">"EXPECTED"</span>,<br>
+&nbsp;&nbsp;<span class="key">"eta"</span>: <span class="str">"2026-06-15T06:00:00Z"</span><br>
+}, ... ]
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vessels status -->
+        <div class="endpoint-card" id="ep-vessels-status">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge patch">PATCH</span>
+            <span class="endpoint-path">/api/v1/vessels/{id}/status</span>
+            <span class="endpoint-summary">Status transition — OPERATOR / ADMIN only</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Request</button>
+              <button class="endpoint-tab" data-tab="transitions">Transitions</button>
+              <button class="endpoint-tab" data-tab="errors">Errors</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <div class="code-block" style="font-size:.78rem;line-height:1.8">
+{ <span class="key">"status"</span>: <span class="str">"AT_ANCHORAGE"</span>,<br>
+&nbsp;&nbsp;<span class="key">"timestamp"</span>: <span class="str">"2026-06-15T08:22:00Z"</span>,<br>
+&nbsp;&nbsp;<span class="key">"notes"</span>: <span class="str">"Pilot boarding confirmed."</span> }
+              </div>
+            </div>
+            <div class="endpoint-pane" data-pane="transitions">
+              <div class="code-block" style="font-size:.78rem;line-height:2">
+EXPECTED &nbsp;&nbsp;&nbsp;&nbsp;→ <span class="key">AT_ANCHORAGE</span>, CANCELLED<br>
+AT_ANCHORAGE → <span class="key">BERTHED</span>, CANCELLED<br>
+BERTHED &nbsp;&nbsp;&nbsp;&nbsp;→ <span class="key">DEPARTED</span>, CANCELLED<br>
+DEPARTED &nbsp;&nbsp;&nbsp;→ <span class="cmt">no further transitions</span>
+              </div>
+            </div>
+            <div class="endpoint-pane" data-pane="errors">
+              <div class="alert danger"><span class="alert-icon">✕</span><div class="alert-body"><strong>422</strong> — <code>invalid_transition</code>: e.g., BERTHED → EXPECTED. Response includes <code>valid_transitions[]</code>.</div></div>
+              <div class="alert warning"><span class="alert-icon">🔒</span><div class="alert-body"><strong>403</strong> — <code>forbidden</code>: only OPERATOR and ADMIN roles may update vessel status.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Container search -->
+        <div class="endpoint-card" id="ep-container-search">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/v1/containers/search</span>
+            <span class="endpoint-summary">Search by B/L number, manifest, or vessel name</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="request">Query Params</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="request">
+              <p style="font-size:.82rem"><code>bill_of_lading</code> — partial, case-insensitive<br><code>manifest_number</code> — exact (e.g. <code>PCS-MAN-2026-0099</code>)<br><code>vessel_name</code> — partial, case-insensitive. Returns up to <strong>50 matches</strong>.</p>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="code-block" style="font-size:.78rem;line-height:1.8">
+[ { <span class="key">"container_number"</span>: <span class="str">"TCKU3953430"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"current_status"</span>: <span class="str">"CUSTOMS_CLEARED"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"vessel_name"</span>: <span class="str">"AL-KHAFJI"</span> }, ... ]
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customs status -->
+        <div class="endpoint-card" id="ep-customs-status">
+          <div class="endpoint-header" role="button" tabindex="0">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/v1/customs/status/{manifest_id}</span>
+            <span class="endpoint-summary">Live clearance status from ZATCA Fasah</span>
+            <span class="endpoint-chevron" aria-hidden="true">▼</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="endpoint-tabs">
+              <button class="endpoint-tab active" data-tab="notes">Notes</button>
+              <button class="endpoint-tab" data-tab="response">Response</button>
+            </div>
+            <div class="endpoint-pane active" data-pane="notes">
+              <div class="alert info"><span class="alert-icon">ℹ</span><div class="alert-body">Fetches <strong>live status from ZATCA</strong> (not cached) and updates the local record if status has changed. If <code>CLEARED</code>, containers are released automatically.</div></div>
+            </div>
+            <div class="endpoint-pane" data-pane="response">
+              <div class="code-block" style="font-size:.78rem;line-height:1.8">
+<span class="key">"customs_status"</span>: <span class="str">"CLEARED"</span>,<br>
+<span class="key">"zatca_reference"</span>: <span class="str">"SADAN-PCS-MAN-2026-0099"</span>,<br>
+<span class="key">"duties_assessed_sar"</span>: <span class="num">4250.00</span>,<br>
+<span class="key">"last_checked_at"</span>: <span class="str">"2026-06-16T11:34:00Z"</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="alert info reveal" style="margin-top:2rem">
+      <span class="alert-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </span>
+      <div class="alert-body">Complete API reference with EDIFACT CUSCAR mapping, HS code rules, dangerous goods requirements, and integration guide → <a href="API_DOCUMENTATION.md" style="color:var(--teal-bright);text-decoration:underline">API_DOCUMENTATION.md</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CHANGELOG ──────────────────────────────────────────────────────────── -->
+<section id="changelog" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Release History</span>
+      <h2>Changelog</h2>
+      <p>Format follows <a href="https://keepachangelog.com" target="_blank" rel="noopener" style="color:var(--amber)">Keep a Changelog</a>. Versioning follows <a href="https://semver.org" target="_blank" rel="noopener" style="color:var(--amber)">Semantic Versioning</a>.</p>
+    </div>
+
+    <div class="changelog-timeline">
+
+      <div class="changelog-entry reveal">
+        <div class="entry-version">
+          <span class="version-tag">v1.0.0</span>
+          <span class="version-date">2026-05-29</span>
+        </div>
+        <div class="entry-content">
+          <h3>Initial Release — Full Stack</h3>
+          <ul class="change-list">
+            <li><span class="change-tag infra">infra</span>Terraform VPC, RDS Multi-AZ, ElastiCache, MSK, EKS in me-south-1 — Saudi PDPL data residency</li>
+            <li><span class="change-tag feat">feat</span>Vessel Call API: EXPECTED → AT_ANCHORAGE → BERTHED → DEPARTED lifecycle with MAWANI 72h validation</li>
+            <li><span class="change-tag feat">feat</span>Cargo Manifest API: EDIFACT CUSCAR mapping, ISO 6346 validation, IMDG dangerous goods, reefer temperature</li>
+            <li><span class="change-tag feat">feat</span>ZATCA Fasah integration: OAuth2 client credentials, declaration submission, HMAC webhook verification</li>
+            <li><span class="change-tag feat">feat</span>AIS vessel tracking: MarineTraffic / Spire feed, 15-minute polling, ETA deviation alerting</li>
+            <li><span class="change-tag feat">feat</span>Container tracking: full ISO 6346 lifecycle from MANIFESTED to DELIVERED with webhooks</li>
+            <li><span class="change-tag sec">sec</span>Zero-trust security: HSTS, CSP, SQL injection middleware, slowapi rate limiting, immutable audit log</li>
+            <li><span class="change-tag feat">feat</span>Prometheus monitoring: 10 custom metrics, 12 alert rules, 11-panel Grafana dashboard</li>
+            <li><span class="change-tag infra">infra</span>GitHub Actions: 5-stage CI/CD — lint → test → ECR scan → staging → [approval] → production</li>
+            <li><span class="change-tag docs">docs</span>1,400-line API documentation with EDIFACT mapping, HS code rules, and full integration guide</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="changelog-entry reveal reveal-delay-1" style="opacity:.6">
+        <div class="entry-version">
+          <span class="version-tag" style="color:var(--text-muted)">v1.1.0</span>
+          <span class="version-date">Planned — Week 7</span>
+        </div>
+        <div class="entry-content">
+          <h3 style="color:var(--text-muted)">AIS Live Map + Notifications</h3>
+          <ul class="change-list">
+            <li><span class="change-tag feat">feat</span>AIS live vessel position map (WebSocket streaming, Leaflet.js)</li>
+            <li><span class="change-tag feat">feat</span>Unifonic SMS/WhatsApp notifications for consignee pickup alerts</li>
+            <li><span class="change-tag feat">feat</span>ZATCA batch sync Lambda for overnight declaration catches</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTRIBUTING ───────────────────────────────────────────────────────── -->
+<section id="contributing" class="section" style="background:var(--bg-panel)">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Open Source</span>
+      <h2>Contributing to PCS</h2>
+      <p>We welcome contributions from port technology engineers, FastAPI developers, and Saudi logistics domain experts.</p>
+    </div>
+
+    <div class="contrib-grid">
+      <div class="contrib-card reveal">
+        <div class="num">🍴</div>
+        <h3>1. Fork &amp; Setup</h3>
+        <p>Fork the repo, copy <code>.env.example</code>, run <code>docker compose up</code>. The full stack runs locally in under 5 minutes.</p>
+        <div style="margin-top:1rem"><a href="CONTRIBUTING.md" class="btn btn-secondary" style="font-size:.78rem;padding:6px 14px">Setup Guide →</a></div>
+      </div>
+      <div class="contrib-card reveal reveal-delay-1">
+        <div class="num">🧪</div>
+        <h3>2. Write Tests First</h3>
+        <p>Minimum 80% coverage enforced in CI. Use real SQLite test DB — never mock the database. <code>pytest-asyncio</code> for async routes.</p>
+      </div>
+      <div class="contrib-card reveal reveal-delay-2">
+        <div class="num">🔍</div>
+        <h3>3. Lint &amp; Format</h3>
+        <p><code>ruff check backend/</code> must pass with zero warnings. ESLint for React. No hardcoded env values or <code>print()</code> statements.</p>
+      </div>
+      <div class="contrib-card reveal">
+        <div class="num">📝</div>
+        <h3>4. Open a PR</h3>
+        <p>Fill in the PR template including <strong>Port Operations Impact</strong> section. Changes to auth, audit, or ZATCA require 2 reviews.</p>
+        <div style="margin-top:1rem"><a href=".github/PULL_REQUEST_TEMPLATE.md" class="btn btn-secondary" style="font-size:.78rem;padding:6px 14px">PR Template →</a></div>
+      </div>
+      <div class="contrib-card reveal reveal-delay-1">
+        <div class="num">📚</div>
+        <h3>Port Domain Resources</h3>
+        <p>New to port operations? Start with the IMO ship identification guide, ISO 6346 container numbering, and ZATCA Fasah developer portal.</p>
+      </div>
+      <div class="contrib-card reveal reveal-delay-2">
+        <div class="num">💬</div>
+        <h3>Questions?</h3>
+        <p>Open a <a href="https://github.com/samiulAsumel/pcs-port-system/discussions" style="color:var(--amber)">GitHub Discussion</a> or email <a href="mailto:api-support@portauthority.sa" style="color:var(--amber)">api-support@portauthority.sa</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:.75rem">
+          <div class="logo-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="22"/><path d="M5 22s2-5 7-5 7 5 7 5"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+          </div>
+          <span class="logo-text">PCS <span>Dammam</span></span>
+        </div>
+        <p>Enterprise port community system for King Abdulaziz Port, Dammam. Part of Saudi Arabia's Vision 2030 National Transport &amp; Logistics Strategy.</p>
+        <span class="live-clock" id="live-time">--:--:-- AST</span>
+      </div>
+
+      <div class="footer-col">
+        <h4>Documentation</h4>
+        <a href="API_DOCUMENTATION.md">API Reference</a>
+        <a href="ARCHITECTURE.md">Architecture</a>
+        <a href="CONTRIBUTING.md">Contributing</a>
+        <a href="CHANGELOG.md">Changelog</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="https://mawani.gov.sa" target="_blank" rel="noopener noreferrer">MAWANI</a>
+        <a href="https://fasah.zatca.gov.sa" target="_blank" rel="noopener noreferrer">ZATCA Fasah</a>
+        <a href="https://www.imo.org" target="_blank" rel="noopener noreferrer">IMO</a>
+        <a href="https://www.wcoomd.org" target="_blank" rel="noopener noreferrer">WCO HS Codes</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Project</h4>
+        <a href="https://github.com/samiulAsumel/pcs-port-system" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/samiulAsumel/pcs-port-system/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="https://github.com/samiulAsumel/pcs-port-system/discussions" target="_blank" rel="noopener noreferrer">Discussions</a>
+        <a href="LICENSE">MIT License</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>Built for <strong>King Abdulaziz Port, Dammam</strong> · Saudi Vision 2030 · MIT License</p>
+      <div class="footer-links">
+        <a href="https://github.com/samiulAsumel/pcs-port-system" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="API_DOCUMENTATION.md">API Docs</a>
+        <a href="ARCHITECTURE.md">Architecture</a>
+        <a href="LICENSE">License</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button class="back-to-top" aria-label="Back to top">↑</button>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pcs-alert-rules
+  namespace: monitoring
+  labels:
+    # This label is required — the kube-prometheus-stack operator uses it to
+    # discover and load PrometheusRule CRDs into the running Prometheus instance.
+    release: kube-prometheus-stack
+    project: pcs
+spec:
+  groups:
+
+    # ── API Health ────────────────────────────────────────────────────────────
+    # A port community system runs 24/7: vessels submit arrival notices at any
+    # hour, freight forwarders upload cargo manifests continuously, and customs
+    # officers work in shifts.  Any sustained error rate signals that real
+    # stakeholder workflows are being disrupted.
+    - name: pcs.api.health
+      interval: 15s
+      rules:
+
+        - alert: PCSAPIHighErrorRate
+          # Fire when more than 5 % of all requests in the last 5 minutes are
+          # 5xx.  The 5-minute window smooths over transient blips (e.g. a
+          # single slow database query) while still catching real degradation
+          # fast enough to act before the next vessel shift change.
+          expr: |
+            (
+              sum(rate(http_requests_total{namespace="pcs-production", status=~"5.."}[5m]))
+              /
+              sum(rate(http_requests_total{namespace="pcs-production"}[5m]))
+            ) > 0.05
+          for: 2m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "PCS API error rate above 5%"
+            description: >-
+              PCS API error rate above 5% — port stakeholders affected.
+              Current rate: {{ $value | humanizePercentage }}.
+              Shipping agents, customs officers, and vessel schedulers
+              may be unable to submit or retrieve data.
+            runbook_url: "https://wiki.portauthority.sa/runbooks/pcs-api-errors"
+
+        - alert: PCSAPIDown
+          # No successful requests at all for 2 minutes — more severe than
+          # a high error rate.
+          expr: |
+            sum(rate(http_requests_total{namespace="pcs-production", status=~"2.."}[2m])) == 0
+          for: 2m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "PCS API returning zero successful responses"
+            description: >-
+              No HTTP 2xx responses from pcs-api for 2 minutes.
+              All port stakeholder portals are likely unreachable.
+
+        - alert: PCSAPIHighLatency
+          # P99 latency > 2 s means vessel ETA queries and manifest uploads are
+          # timing out for slower clients on the port Wi-Fi network.
+          expr: |
+            histogram_quantile(0.99,
+              sum(rate(http_request_duration_seconds_bucket{namespace="pcs-production"}[5m]))
+              by (le, handler)
+            ) > 2
+          for: 5m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "PCS API P99 latency above 2 seconds"
+            description: >-
+              Handler {{ $labels.handler }} P99 latency is {{ $value | humanizeDuration }}.
+              Customs form submissions may be timing out.
+
+    # ── AIS Vessel Tracking ───────────────────────────────────────────────────
+    # AIS (Automatic Identification System) feeds vessel positions and ETAs.
+    # If the feed goes stale, berth planners cannot allocate quay space
+    # accurately and tug scheduling breaks down.
+    - name: pcs.ais
+      interval: 60s
+      rules:
+
+        - alert: VesselETAUpdateLag
+          # The AIS ingestion job runs every 15 minutes (AIS_UPDATE_INTERVAL=15).
+          # Fire at 20 minutes to allow one full cycle of headroom before alerting.
+          # 1200 seconds = 20 minutes.
+          expr: |
+            (time() - pcs_last_ais_update_timestamp) > 1200
+          for: 0m    # fire immediately — stale ETAs need no grace period
+          labels:
+            severity: warning
+            team: operations
+          annotations:
+            summary: "AIS feed not updated for 20 minutes"
+            description: >-
+              AIS feed not updated for 20 minutes — vessel ETAs may be stale.
+              Last update was {{ $value | humanizeDuration }} ago.
+              Berth planners and tug coordinators should switch to manual
+              VHF confirmation until the feed recovers.
+            runbook_url: "https://wiki.portauthority.sa/runbooks/ais-feed-recovery"
+
+        - alert: AISUpdateErrorRate
+          # If more than 20 % of AIS update attempts are failing, the feed
+          # data is unreliable even when timestamps look recent.
+          expr: |
+            (
+              rate(pcs_ais_updates_total{result="error"}[15m])
+              /
+              rate(pcs_ais_updates_total[15m])
+            ) > 0.2
+          for: 5m
+          labels:
+            severity: warning
+            team: operations
+          annotations:
+            summary: "AIS update error rate above 20%"
+            description: >-
+              {{ $value | humanizePercentage }} of AIS update attempts are
+              failing.  Check connectivity to the AIS feed provider and
+              verify the NAT Gateway IP is still whitelisted.
+
+    # ── Kafka / Event Streaming ───────────────────────────────────────────────
+    # Kafka is the backbone for vessel arrivals, cargo manifests, and container
+    # releases.  Consumer lag means data is not being processed in real time —
+    # critical for customs declaration timelines (ZATCA requires submission
+    # within 24 h of vessel arrival).
+    - name: pcs.kafka
+      interval: 30s
+      rules:
+
+        - alert: KafkaConsumerLag
+          # 1 000 messages on vessel.arrivals at ~1 msg/vessel-event means
+          # roughly 1 000 unprocessed arrival events — a significant backlog
+          # that will delay berth assignment and manifest processing.
+          expr: |
+            kafka_consumer_lag{topic="vessel.arrivals"} > 1000
+          for: 5m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "Kafka consumer lag high on vessel.arrivals topic"
+            description: >-
+              Kafka consumer lag high on vessel.arrivals topic —
+              {{ $value }} messages unprocessed.
+              Vessel arrival processing is delayed; berth scheduling
+              and manifest correlation may fall behind.
+            runbook_url: "https://wiki.portauthority.sa/runbooks/kafka-consumer-lag"
+
+        - alert: KafkaConsumerLagCritical
+          expr: |
+            sum(kafka_consumer_lag{topic=~"vessel.arrivals|cargo.manifests|customs.declarations"})
+              by (topic) > 5000
+          for: 5m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "Critical Kafka consumer lag on {{ $labels.topic }}"
+            description: >-
+              {{ $value }} unprocessed messages on {{ $labels.topic }}.
+              At this level, ZATCA submission SLAs are at risk.
+
+    # ── Database ──────────────────────────────────────────────────────────────
+    # The FastAPI app uses SQLAlchemy async connection pooling.  When the pool
+    # is exhausted, new requests queue until a connection is freed — which
+    # rapidly cascades into 5xx responses under load.
+    - name: pcs.database
+      interval: 15s
+      rules:
+
+        - alert: DatabaseConnectionPoolExhausted
+          # Fire at <5 available connections.  Default pool size is typically 10;
+          # fewer than 5 means more than half the pool is in use and one traffic
+          # spike will exhaust it completely.
+          expr: |
+            pcs_db_pool_available_connections < 5
+          for: 1m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "Database connection pool near exhaustion"
+            description: >-
+              Database connection pool near exhaustion — API will fail soon.
+              Only {{ $value }} connections available.
+              Consider scaling the deployment or increasing pool_size.
+            runbook_url: "https://wiki.portauthority.sa/runbooks/db-pool-exhaustion"
+
+        - alert: DatabaseConnectionPoolWarning
+          expr: |
+            pcs_db_pool_available_connections < 10
+          for: 2m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "Database connection pool under pressure"
+            description: >-
+              {{ $value }} connections available — watch for exhaustion
+              if traffic increases.
+
+    # ── Customs Operations ────────────────────────────────────────────────────
+    # A high pending-clearance count is an early warning of port congestion.
+    # MAWANI SLAs require containers to be released within defined windows;
+    # a backlog above 200 risks SLA breaches and demurrage charges.
+    - name: pcs.customs
+      interval: 60s
+      rules:
+
+        - alert: CustomsClearanceBacklog
+          expr: |
+            pcs_customs_pending_count > 200
+          for: 10m
+          labels:
+            severity: warning
+            team: operations
+          annotations:
+            summary: "High customs clearance backlog"
+            description: >-
+              High customs clearance backlog — port congestion risk.
+              {{ $value }} containers awaiting clearance (threshold: 200).
+              Notify the customs supervisor to add processing capacity.
+            runbook_url: "https://wiki.portauthority.sa/runbooks/customs-backlog"
+
+        - alert: CustomsClearanceBacklogCritical
+          expr: |
+            pcs_customs_pending_count > 500
+          for: 5m
+          labels:
+            severity: critical
+            team: operations
+          annotations:
+            summary: "Critical customs clearance backlog"
+            description: >-
+              {{ $value }} containers awaiting clearance.
+              Yard capacity will be exhausted within hours.
+              Escalate to port director and ZATCA liaison.
+
+        - alert: ZATCASubmissionErrors
+          # ZATCA submissions that fail must be retried within 24 h to avoid
+          # customs penalties.  Any sustained error rate needs immediate
+          # attention from the integration team.
+          expr: |
+            (
+              rate(pcs_zatca_submissions_total{result="error"}[15m])
+              /
+              rate(pcs_zatca_submissions_total[15m])
+            ) > 0.1
+          for: 5m
+          labels:
+            severity: critical
+            team: integrations
+          annotations:
+            summary: "ZATCA submission error rate above 10%"
+            description: >-
+              {{ $value | humanizePercentage }} of ZATCA customs submissions
+              are failing.  Affected manifests will need manual re-submission.
+              Check ZATCA API status and certificate validity.
+
+    # ── Infrastructure ────────────────────────────────────────────────────────
+    - name: pcs.infrastructure
+      interval: 60s
+      rules:
+
+        - alert: PCSPodCrashLooping
+          expr: |
+            rate(kube_pod_container_status_restarts_total{
+              namespace="pcs-production",
+              container="pcs-api"
+            }[15m]) > 0
+          for: 5m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "pcs-api pod is crash-looping"
+            description: >-
+              Pod {{ $labels.pod }} has restarted {{ $value | humanize }}
+              times in the last 15 minutes.  Check logs:
+              kubectl logs {{ $labels.pod }} -n pcs-production --previous
+
+        - alert: PCSReplicasMismatch
+          expr: |
+            kube_deployment_spec_replicas{namespace="pcs-production", deployment="pcs-api"}
+            !=
+            kube_deployment_status_replicas_available{namespace="pcs-production", deployment="pcs-api"}
+          for: 5m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "pcs-api available replicas below desired"
+            description: >-
+              Desired {{ $labels.deployment }} replicas:
+              {{ printf `kube_deployment_spec_replicas{namespace="pcs-production",deployment="pcs-api"}` | query | first | value }},
+              available: {{ $value }}.
+              A partial outage may be in progress.

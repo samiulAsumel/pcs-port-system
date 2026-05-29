@@ -1,0 +1,169 @@
+{
+  "_comment": "PCS Kafka topic definitions. Read by create_kafka_topics.sh. All topics use replication_factor=3 and min.insync.replicas=2 for durability.",
+  "cluster": {
+    "name": "pcs-kafka",
+    "region": "me-south-1",
+    "kafka_version": "3.6.0"
+  },
+  "topics": [
+    {
+      "name": "vessel.arrivals",
+      "partitions": 12,
+      "replication_factor": 3,
+      "config": {
+        "retention.ms": "604800000",
+        "min.insync.replicas": "2",
+        "cleanup.policy": "delete",
+        "message.timestamp.type": "CreateTime"
+      },
+      "purpose": "Port entry/exit lifecycle events for every vessel visiting the port",
+      "description": "Emitted by the AIS (Automatic Identification System) consumer service and the vessel traffic service (VTS) operator. Events include: VESSEL_APPROACHING (ETA < 24h), PILOT_BOARDED, VESSEL_BERTHED, VESSEL_DEPARTED. The berth scheduling service, port authority dashboard, and notification service all consume this topic. 12 partitions sized for up to 500 simultaneous tracked vessels — each partition handles ~42 vessels, keeping consumer lag near-zero during peak arrival windows.",
+      "key_schema": "vessel_imo_number (string)",
+      "value_schema": "VesselArrivalEvent",
+      "consumers": [
+        "berth-scheduler-service",
+        "port-authority-portal",
+        "notification-service",
+        "redis-cache-invalidator"
+      ],
+      "producers": [
+        "ais-consumer-service",
+        "vts-bridge-service"
+      ],
+      "retention_human": "7 days",
+      "compliance_note": "Required by MAWANI port regulations — vessel movement logs retained minimum 7 days"
+    },
+    {
+      "name": "cargo.manifests",
+      "partitions": 24,
+      "replication_factor": 3,
+      "config": {
+        "retention.ms": "1209600000",
+        "min.insync.replicas": "2",
+        "cleanup.policy": "delete",
+        "max.message.bytes": "10485760",
+        "message.timestamp.type": "CreateTime"
+      },
+      "purpose": "Container-level cargo manifest events from vessel arrival through customs clearance",
+      "description": "The highest-volume topic in PCS. Emitted by the manifest ingestion service when shipping lines submit cargo declarations (24–48 hours before vessel arrival as required by Saudi customs). Events include: MANIFEST_SUBMITTED, MANIFEST_AMENDED, MANIFEST_ACCEPTED, MANIFEST_REJECTED. 24 partitions because a single large container vessel (18,000 TEU) generates up to 10,000 container-level records. max.message.bytes raised to 10 MB to accommodate bulk manifest uploads. Consumed by the ZATCA customs bridge and the container management service.",
+      "key_schema": "bill_of_lading_number (string)",
+      "value_schema": "CargoManifestEvent",
+      "consumers": [
+        "zatca-customs-bridge",
+        "container-management-service",
+        "freight-forwarder-portal",
+        "document-store-service"
+      ],
+      "producers": [
+        "manifest-ingestion-service",
+        "shipping-line-api-gateway"
+      ],
+      "retention_human": "14 days",
+      "compliance_note": "Saudi Customs law requires cargo declarations retained for 14 days minimum after vessel departure"
+    },
+    {
+      "name": "customs.declarations",
+      "partitions": 8,
+      "replication_factor": 3,
+      "config": {
+        "retention.ms": "2592000000",
+        "min.insync.replicas": "2",
+        "cleanup.policy": "delete",
+        "message.timestamp.type": "CreateTime"
+      },
+      "purpose": "ZATCA customs authority declaration lifecycle — from submission to clearance or examination",
+      "description": "Events emitted by the ZATCA customs bridge after each interaction with the Saudi Tax and Customs Authority API. Events include: DECLARATION_SUBMITTED, DECLARATION_UNDER_EXAMINATION, DECLARATION_CLEARED, DECLARATION_HELD, DUTY_ASSESSED, DUTY_PAID. This is the most compliance-sensitive topic — 30-day retention matches the ZATCA audit requirement. 8 partitions reflect lower volume (one declaration per consignment, not per container). The port authority legal team can replay this topic during customs audits.",
+      "key_schema": "customs_declaration_number (string)",
+      "value_schema": "CustomsDeclarationEvent",
+      "consumers": [
+        "port-authority-portal",
+        "freight-forwarder-portal",
+        "container-release-service",
+        "compliance-reporting-service"
+      ],
+      "producers": [
+        "zatca-customs-bridge"
+      ],
+      "retention_human": "30 days",
+      "compliance_note": "ZATCA audit requirement — customs event log must be retained 30 days and available for authority inspection"
+    },
+    {
+      "name": "container.releases",
+      "partitions": 8,
+      "replication_factor": 3,
+      "config": {
+        "retention.ms": "604800000",
+        "min.insync.replicas": "2",
+        "cleanup.policy": "delete",
+        "message.timestamp.type": "CreateTime"
+      },
+      "purpose": "Container release authorisations — from customs clearance to gate-out delivery",
+      "description": "Emitted when a container is cleared for release from the terminal. Events include: RELEASE_ORDER_ISSUED, CONTAINER_PICKED_FOR_DELIVERY, CONTAINER_DELIVERED_TO_GATE, DELIVERY_CONFIRMED. This topic drives the Redis cache invalidation for pcs:container:{id} keys — when RELEASE_ORDER_ISSUED arrives, the consumer deletes the cache entry so the next API call fetches the updated customs_status='CLEARED' from PostgreSQL. Freight forwarders and transport companies are the primary consumers via the stakeholder portal.",
+      "key_schema": "container_id (string)",
+      "value_schema": "ContainerReleaseEvent",
+      "consumers": [
+        "redis-cache-invalidator",
+        "freight-forwarder-portal",
+        "gate-management-service",
+        "transport-booking-service"
+      ],
+      "producers": [
+        "container-release-service",
+        "zatca-customs-bridge"
+      ],
+      "retention_human": "7 days",
+      "compliance_note": "Delivery confirmation records retained 7 days for dispute resolution between shipping lines and consignees"
+    },
+    {
+      "name": "gate.events",
+      "partitions": 12,
+      "replication_factor": 3,
+      "config": {
+        "retention.ms": "259200000",
+        "min.insync.replicas": "2",
+        "cleanup.policy": "delete",
+        "message.timestamp.type": "CreateTime"
+      },
+      "purpose": "Port gate in/out events for trucks, trailers, and personnel — highest-frequency topic",
+      "description": "Emitted by the gate OCR and weighbridge systems at port entry and exit points. Events include: TRUCK_GATE_IN, TRUCK_GATE_OUT, CONTAINER_LOADED_ON_TRUCK, OVERWEIGHT_ALERT, VEHICLE_REJECTED. This is the highest-frequency topic — a medium Saudi port handles 500–2,000 truck movements per day. 12 partitions handle peak gate throughput during morning shift changes. Short 3-day retention because gate events are immediately consumed and written to PostgreSQL for the terminal operating system (TOS).",
+      "key_schema": "truck_licence_plate (string)",
+      "value_schema": "GateEvent",
+      "consumers": [
+        "gate-management-service",
+        "terminal-operating-system-bridge",
+        "port-authority-portal"
+      ],
+      "producers": [
+        "gate-ocr-service",
+        "weighbridge-service"
+      ],
+      "retention_human": "3 days",
+      "compliance_note": "Vehicle entry logs retained 3 days for port security review"
+    },
+    {
+      "name": "system.alerts",
+      "partitions": 4,
+      "replication_factor": 3,
+      "config": {
+        "retention.ms": "259200000",
+        "min.insync.replicas": "2",
+        "cleanup.policy": "delete",
+        "message.timestamp.type": "CreateTime"
+      },
+      "purpose": "Cross-system operational alerts and health events for port NOC (Network Operations Centre)",
+      "description": "Internal PCS platform alerting bus. Events include: SERVICE_DOWN, KAFKA_CONSUMER_LAG_HIGH, AIS_FEED_INTERRUPTED, ZATCA_API_TIMEOUT, DATABASE_CONNECTION_POOL_EXHAUSTED, VESSEL_ETA_CHANGED. All PCS microservices publish to this topic when they detect degraded operation. The notification service consumes it and routes alerts to the port NOC via email, SMS, and the port authority dashboard. 4 partitions — alert volume is low but criticality is high. All consumers must use manual offset commits to ensure every alert is processed.",
+      "key_schema": "service_name (string)",
+      "value_schema": "SystemAlertEvent",
+      "consumers": [
+        "notification-service",
+        "port-authority-portal",
+        "incident-management-service"
+      ],
+      "producers": [
+        "all-pcs-services"
+      ],
+      "retention_human": "3 days",
+      "compliance_note": "Operational alerts retained 3 days for post-incident review"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pcs-production
+  labels:
+    project: pcs
+    environment: production

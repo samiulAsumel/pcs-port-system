@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pcs-api
+  namespace: pcs-production
+  labels:
+    project: pcs
+    environment: production
+    app: pcs-api
+spec:
+  type: ClusterIP   # ALB ingress handles external traffic; this stays internal
+  selector:
+    app: pcs-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+      protocol: TCP

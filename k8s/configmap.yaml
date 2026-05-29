@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pcs-api-config
+  namespace: pcs-production
+  labels:
+    project: pcs
+    environment: production
+    app: pcs-api
+data:
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  AIS_UPDATE_INTERVAL_MINUTES: "15"
+  KAFKA_TOPIC_VESSELS: "vessel.arrivals"
+  KAFKA_TOPIC_CARGO: "cargo.manifests"
+  KAFKA_TOPIC_CUSTOMS: "customs.declarations"
+  KAFKA_TOPIC_CONTAINERS: "container.releases"
+  KAFKA_TOPIC_GATE: "gate.events"
+  KAFKA_TOPIC_ALERTS: "system.alerts"
+  KAFKA_SECURITY_PROTOCOL: "SASL_SSL"
+  KAFKA_SASL_MECHANISM: "SCRAM-SHA-512"
+  AWS_REGION: "me-south-1"

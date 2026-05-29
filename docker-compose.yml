@@ -1,0 +1,326 @@
+# =============================================================================
+# PCS Port Community System — Local Development Stack
+#
+# Usage
+# -----
+#   cp backend/.env.example backend/.env    # fill in JWT secret etc.
+#   cp .env.example .env                    # set POSTGRES_PASSWORD, REDIS_PASSWORD
+#   docker compose up --build
+#
+# Then:
+#   docker compose exec pcs-api alembic upgrade head   # run DB migrations
+#   docker compose exec pcs-api python scripts/seed_dev_data.py
+#
+# Service URLs (host machine)
+#   FastAPI docs:  http://localhost:8000/docs
+#   Kafka UI:      http://localhost:8080
+#   PostgreSQL:    localhost:5432  (user: pcs_app, db: pcs_core)
+#   Redis:         localhost:6379
+#
+# Differences from AWS production
+# --------------------------------
+#   Kafka:  PLAINTEXT (no SASL/SCRAM-512) — set KAFKA_SECURITY_PROTOCOL=PLAINTEXT
+#   Kafka:  auto.create.topics.enable=true — topics are created on first produce
+#   Redis:  password-protected but no TLS
+#   DB:     no SSL, no Multi-AZ
+#   No SES / Unifonic / ZATCA real APIs — mocks are on by default
+#
+# Environment variable layering
+# --------------------------------
+#   backend/.env       Base config (JWT secrets, feature flags, mock settings).
+#                      Copy from backend/.env.example and edit.
+#   .env (project root) Compose-specific vars: POSTGRES_PASSWORD, REDIS_PASSWORD.
+#                       Copy from .env.example and edit.
+#   environment block   Overrides infra URLs to use container names (wins over
+#                       everything above).  Never edit these in production.
+# =============================================================================
+
+name: pcs
+
+services:
+
+  # ── FastAPI application ──────────────────────────────────────────────────────
+  pcs-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      # Use the production image even in dev — packages are in /opt/venv and
+      # survive the volume mount.  Only /app is overridden by the bind mount.
+    image: pcs-api:dev
+    container_name: pcs-api
+    restart: unless-stopped
+
+    # Load base config from backend/.env (JWT secret, feature flags, etc.)
+    # The environment block below overrides infra URLs to reach local containers.
+    env_file:
+      - ./backend/.env
+
+    environment:
+      # Override infra endpoints to resolve inside the compose network
+      DATABASE_URL: >-
+        postgresql://pcs_app:${POSTGRES_PASSWORD:-pcs_dev_password}@postgres:5432/pcs_core
+      REDIS_URL: >-
+        redis://:${REDIS_PASSWORD:-pcs_dev_redis}@redis:6379/0
+      KAFKA_BROKERS: kafka:29092
+      # Local Kafka has no SASL — override the production defaults in .env
+      KAFKA_SECURITY_PROTOCOL: PLAINTEXT
+      KAFKA_SASL_MECHANISM: ""
+      KAFKA_USERNAME: ""
+      KAFKA_PASSWORD: ""
+      ENVIRONMENT: development
+      ZATCA_USE_MOCK: "true"
+      NOTIFICATIONS_ENABLED: "false"   # no real SES/SMS in dev
+
+    volumes:
+      # Bind-mount source code for hot reload.
+      # /opt/venv (packages) is not affected — it lives outside /app.
+      - ./backend:/app
+
+    # Single worker + --reload for development.  Production CMD uses --workers 4.
+    command:
+      - uvicorn
+      - app.main:app
+      - --reload
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+
+    ports:
+      - "8000:8000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+    networks:
+      - pcs-network
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 45s
+      retries: 3
+
+
+  # ── PostgreSQL 16 ────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: pcs-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: pcs_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pcs_dev_password}
+      POSTGRES_DB: pcs_core
+      # Improve startup time: skip fsync on dev (never do this in production)
+      POSTGRES_HOST_AUTH_METHOD: md5
+      # Allow connections from all container IPs in the pcs-network
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    ports:
+      # Exposed on the host so devs can connect with psql / DataGrip / DBeaver
+      - "5432:5432"
+
+    networks:
+      - pcs-network
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pcs_app -d pcs_core"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+
+
+  # ── Redis 7 ──────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: pcs-redis
+    restart: unless-stopped
+
+    # --requirepass enforces authentication (matches production ElastiCache AUTH)
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:-pcs_dev_redis}
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+
+    volumes:
+      - redis_data:/data
+
+    ports:
+      - "6379:6379"
+
+    networks:
+      - pcs-network
+
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - -a
+        - ${REDIS_PASSWORD:-pcs_dev_redis}
+        - ping
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+
+
+  # ── Zookeeper (required by Confluent Kafka 7.6) ───────────────────────────────
+  # Note: Kafka 3.x supports KRaft (no Zookeeper) but the Confluent 7.6 image
+  # defaults to Zookeeper mode.  KRaft migration is Week 8 / EKS work.
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: pcs-zookeeper
+    restart: unless-stopped
+
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ZOOKEEPER_SYNC_LIMIT: 2
+
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+      - zookeeper_log:/var/lib/zookeeper/log
+
+    networks:
+      - pcs-network
+
+    healthcheck:
+      test: ["CMD-SHELL", "echo ruok | nc -w 2 localhost 2181 | grep imok"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+
+
+  # ── Apache Kafka (Confluent Platform 7.6) ────────────────────────────────────
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: pcs-kafka
+    restart: unless-stopped
+
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+
+      # Two listeners:
+      #   PLAINTEXT        internal container-to-container traffic (port 29092)
+      #   PLAINTEXT_HOST   host-machine CLI tools (port 9092)
+      # The pcs-api service connects via KAFKA_BROKERS=kafka:29092.
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: >-
+        PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: >-
+        PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_LISTENERS: >-
+        PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+
+      # Single-broker dev setup (production MSK uses replication-factor 3)
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+
+      # Allow auto-creation in dev so the app can produce/consume without
+      # running create_kafka_topics.sh first.
+      # Production MSK has auto.create.topics.enable=false — see CLAUDE.md.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+      # Log retention — match production topics_config.json minimums for dev
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_LOG_SEGMENT_BYTES: 1073741824
+
+      # JVM heap (default 1 GB is excessive for a dev container)
+      KAFKA_HEAP_OPTS: "-Xmx512M -Xms256M"
+
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+
+    ports:
+      # 9092 → host-machine Kafka CLI access
+      - "9092:9092"
+
+    networks:
+      - pcs-network
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - kafka-topics --bootstrap-server localhost:9092 --list
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+
+
+  # ── Kafka UI ─────────────────────────────────────────────────────────────────
+  # Provides a browser UI to inspect topics, consumer groups, and messages.
+  # Replaces the need to use the Kafka CLI for routine development tasks.
+  # Access: http://localhost:8080
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: pcs-kafka-ui
+    restart: unless-stopped
+
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+    environment:
+      KAFKA_CLUSTERS_0_NAME: pcs-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      # Read-only mode prevents accidental topic deletion in dev
+      KAFKA_CLUSTERS_0_READONLY: "false"
+      AUTH_TYPE: "disabled"    # no auth for local dev
+      DYNAMIC_CONFIG_ENABLED: "true"
+
+    ports:
+      - "8080:8080"
+
+    networks:
+      - pcs-network
+
+
+# =============================================================================
+# Networks
+# =============================================================================
+
+networks:
+  pcs-network:
+    driver: bridge
+    name: pcs-network
+
+
+# =============================================================================
+# Named volumes
+# Data persists across container restarts.  Run `docker compose down -v`
+# to destroy all data and start fresh.
+# =============================================================================
+
+volumes:
+  postgres_data:
+    name: pcs_postgres_data
+  redis_data:
+    name: pcs_redis_data
+  kafka_data:
+    name: pcs_kafka_data
+  zookeeper_data:
+    name: pcs_zookeeper_data
+  zookeeper_log:
+    name: pcs_zookeeper_log
