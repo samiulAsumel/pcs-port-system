@@ -1,10 +1,10 @@
 <div align="center">
 
-# ⚓ Port Community System (PCS) — Saudi Ports
+# ⚓ Port Community System (PCS) — Saudi Ports Scenario
 
-**Enterprise digital transformation platform for Gulf seaport operations**
+**Portfolio project: enterprise port-community-system architecture, built solo**
 
-*Connecting shipping lines · freight forwarders · Saudi Customs (ZATCA) · port authority*
+*Models data exchange between shipping lines · freight forwarders · customs · port authority*
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
@@ -23,66 +23,68 @@
 
 ---
 
+**Portfolio project — not a live deployment.** Built solo to demonstrate backend and infrastructure architecture (FastAPI, Kafka, Kubernetes/EKS, Terraform). This repo is **not affiliated with, commissioned by, or deployed at** King Abdulaziz Port, Saudi Customs (ZATCA), or the Saudi Vision 2030 program. Dammam's real throughput and dwell-time figures are cited below only as the industry-scale scenario the design targets — they ground the architecture decisions, not a claim of real-world use.
+
 ## What is PCS?
 
-King Abdulaziz Port, Dammam handles **over 2 million TEUs annually** as Saudi Arabia's primary commercial gateway to the Gulf. Before PCS, every party — shipping lines, freight forwarders, customs officers, terminal operators — maintained separate bilateral data feeds. A single vessel arrival triggered 12+ manual data exchanges. Cargo clearance took days; vessel dwell time averaged 5.2 days.
+King Abdulaziz Port, Dammam handles **over 2 million TEUs annually** as one of the Gulf's major commercial ports. In a fragmented setup, every party — shipping lines, freight forwarders, customs officers, terminal operators — maintains separate bilateral data feeds, so a single vessel arrival can trigger 12+ manual data exchanges and slow cargo clearance considerably. That's the real-world scale and pain point this build is designed around.
 
-**PCS replaces that fragmentation with a single API.** It is the authoritative source of truth for vessel arrivals, cargo manifests, and customs clearance status at King Abdulaziz Port. All ZATCA (Saudi Tax and Customs Authority) declarations flow through it.
+**PCS demonstrates how a single API could replace that fragmentation** — a backend built to act as the source of truth for vessel arrivals, cargo manifests, and customs clearance status, including a modeled ZATCA-style (Saudi Tax and Customs Authority) declaration flow end-to-end.
 
-This project is part of Saudi Arabia's **Vision 2030 National Transport and Logistics Strategy** to position Saudi ports among the world's top 25 by 2030.
+Saudi Arabia's **Vision 2030 National Transport and Logistics Strategy** (which targets a top-25 global port ranking) is the motivating scenario for this design — this project is an independent technical exercise inspired by that goal, not a component of it.
 
 ---
 
 ## System Architecture
 
 ```
-                        PORT STAKEHOLDERS
-        ┌──────────┬─────────────┬──────────────┬──────────────┐
-        │ Shipping │  Freight    │   Customs    │   Trucking   │
-        │  Lines   │  Forwarder  │  Officers   │  Companies   │
-        └────┬─────┴──────┬──────┴──────┬───────┴──────┬───────┘
-             └────────────┴─────────────┴──────────────┘
-                                │ HTTPS / API Key / JWT
-                                ▼
-             ┌──────────────────────────────────────────┐
-             │         AWS Application Load Balancer     │
-             │    SSL termination · WAF · HTTP→HTTPS     │
-             └──────────────────┬───────────────────────┘
-                                │
-             ┌──────────────────▼──────────── EKS (me-south-1) ──┐
-             │                                                      │
-             │  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐   │
-             │  │ PCS API     │ │ PCS API     │ │ PCS API     │   │
-             │  │ Pod (Fast-  │ │ Pod (Fast-  │ │ Pod (Fast-  │   │
-             │  │ API 0.115)  │ │ API 0.115)  │ │ API 0.115)  │   │
-             │  └──────┬──────┘ └──────┬──────┘ └──────┬──────┘   │
-             │         └───────────────┴───────────────┘           │
-             │    HPA: min=3 max=10 · CPU>70% OR Memory>80%        │
-             └────────────────┬─────────────────────────────────────┘
-                              │
-          ┌───────────────────┼────────────────────┐
-          │                   │                    │
-          ▼                   ▼                    ▼
- ┌─────────────────┐  ┌───────────────┐  ┌────────────────────┐
- │  Amazon RDS     │  │ ElastiCache   │  │    Amazon MSK      │
- │  PostgreSQL 16  │  │   Redis 7     │  │    Kafka 3.6       │
- │  Multi-AZ       │  │ cache.t3.med  │  │  3 brokers · SASL  │
- │                 │  │               │  │                    │
- │  pcs_core   ←──│──│─ cache layer  │  │  vessel.arrivals   │
- │  pcs_audit  ←──│──│─ rate limits  │  │  cargo.manifests   │
- │  (immutable)    │  │  AIS cache    │  │  customs.decl.     │
- └─────────────────┘  └───────────────┘  │  container.release │
-                                          │  gate.events       │
-                                          │  system.alerts     │
-                                          └────────────────────┘
+PORT STAKEHOLDERS
+┌──────────┬─────────────┬──────────────┬──────────────┐
+│ Shipping │ Freight │ Customs │ Trucking │
+│ Lines │ Forwarder │ Officers │ Companies │
+└────┬─────┴──────┬──────┴──────┬───────┴──────┬───────┘
+     └────────────┴─────────────┴──────────────┘
+                   │ HTTPS / API Key / JWT
+                   ▼
+┌──────────────────────────────────────────┐
+│ AWS Application Load Balancer             │
+│ SSL termination · WAF · HTTP→HTTPS        │
+└──────────────────┬───────────────────────┘
+                    │
+┌──────────────────▼──────────── EKS (me-south-1) ──┐
+│                                                     │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐ │
+│  │  PCS API    │  │  PCS API    │  │  PCS API    │ │
+│  │  Pod (Fast- │  │  Pod (Fast- │  │  Pod (Fast- │ │
+│  │  API 0.115) │  │  API 0.115) │  │  API 0.115) │ │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘ │
+│         └───────────────┴───────────────┘          │
+│  HPA: min=3 max=10 · CPU>70% OR Memory>80%          │
+└────────────────┬─────────────────────────────────────┘
+                  │
+     ┌───────────────────┼────────────────────┐
+     │                    │                    │
+     ▼                    ▼                    ▼
+┌─────────────────┐ ┌───────────────┐ ┌────────────────────┐
+│  Amazon RDS      │ │  ElastiCache  │ │  Amazon MSK        │
+│  PostgreSQL 16   │ │  Redis 7      │ │  Kafka 3.6         │
+│  Multi-AZ        │ │  cache.t3.med │ │  3 brokers · SASL  │
+│                   │ │               │ │                    │
+│  pcs_core   ←──│──│─ cache layer  │ │  vessel.arrivals   │
+│  pcs_audit  ←──│──│─ rate limits  │ │  cargo.manifests   │
+│  (immutable)      │ │  AIS cache    │ │  customs.decl.     │
+└─────────────────┘ └───────────────┘ │  container.release │
+                                        │  gate.events        │
+                                        │  system.alerts      │
+                                        └────────────────────┘
 
- External Integrations:
- ┌─────────────────┐  ┌──────────────────┐  ┌────────────────────┐
- │   AIS Feed      │  │   ZATCA Fasah    │  │  Prometheus +      │
- │  (MarineTraffic │  │  Saudi Customs   │  │  Grafana           │
- │   / Spire)      │  │   OAuth2 API     │  │  10+ custom metrics│
- │  15 min polling │  │  Single Window   │  │  CloudWatch Logs   │
- └─────────────────┘  └──────────────────┘  └────────────────────┘
+External Integrations:
+┌─────────────────┐ ┌──────────────────┐ ┌────────────────────┐
+│  AIS Feed         │ │  ZATCA Fasah      │ │  Prometheus +      │
+│  (MarineTraffic   │ │  Saudi Customs    │ │  Grafana            │
+│  / Spire)         │ │  OAuth2 API       │ │  10+ custom metrics │
+│  15 min polling    │ │  Single Window    │ │  CloudWatch Logs    │
+└─────────────────┘ └──────────────────┘ └────────────────────┘
 ```
 
 ---
@@ -93,7 +95,7 @@ This project is part of Saudi Arabia's **Vision 2030 National Transport and Logi
 
 - **📦 Cargo Manifest Submission** — EDIFACT CUSCAR to REST API bridge. Supports general, dangerous goods (IMDG), reefer (temperature-controlled), and out-of-gauge cargo. ISO 6346 container number validation at the middleware layer.
 
-- **🛃 ZATCA Customs Integration** — Direct OAuth2 integration with Saudi Arabia's Fasah Single Window. Automatic declaration submission, real-time clearance polling, and HMAC-verified webhook callbacks.
+- **🛃 ZATCA-style Customs Integration** — Modeled OAuth2 integration matching Saudi Arabia's Fasah Single Window pattern. Automatic declaration submission, real-time clearance polling, and HMAC-verified webhook callbacks.
 
 - **📡 AIS Vessel Tracking** — Automatic Identification System feed integration (MarineTraffic / Spire). Vessel positions updated every 15 minutes with ETA deviation alerting.
 
@@ -103,11 +105,11 @@ This project is part of Saudi Arabia's **Vision 2030 National Transport and Logi
 
 - **📊 Prometheus Monitoring** — 10 custom port-domain metrics (`pcs_vessel_calls_total`, `pcs_customs_pending_count`, `pcs_last_ais_update_timestamp`). 12 alert rules. Grafana dashboard with 11 panels.
 
-- **⚡ Event-Driven Architecture** — 6 Kafka topics with compliance-driven retention (30-day for customs declarations per ZATCA law). SASL/SCRAM-512 encryption. Consumer lag alerting.
+- **⚡ Event-Driven Architecture** — 6 Kafka topics with compliance-driven retention (30-day for customs declarations, modeled on ZATCA rules). SASL/SCRAM-512 encryption. Consumer lag alerting.
 
 - **🚀 Kubernetes-Native** — EKS deployment with HPA (CPU 70% / Memory 80%), pod anti-affinity across 3 nodes, zero-downtime rolling updates (`maxUnavailable=0`), ALB ingress with SSL redirect.
 
-- **🏗️ Infrastructure-as-Code** — Complete Terraform for VPC, RDS, ElastiCache, MSK, EKS in `me-south-1` (Bahrain) for Saudi PDPL data residency. S3 remote state + DynamoDB locking.
+- **🏗️ Infrastructure-as-Code** — Complete Terraform for VPC, RDS, ElastiCache, MSK, EKS in `me-south-1` (Bahrain), modeling Saudi PDPL data-residency requirements. S3 remote state + DynamoDB locking.
 
 ---
 
@@ -124,7 +126,7 @@ docker compose up --build -d
 # 3. Run database migrations
 docker compose exec pcs-api alembic upgrade head
 
-# 4. Load sample Saudi port data (10 vessel calls, 3 manifests, 7 containers)
+# 4. Load sample port data (10 vessel calls, 3 manifests, 7 containers)
 docker compose exec pcs-api python scripts/seed_dev_data.py
 
 # 5. Open the interactive API docs
@@ -155,26 +157,26 @@ open http://localhost:8000/docs
 
 ```
 pcs-port-system/
-├── backend/                    # FastAPI application
+├── backend/                  # FastAPI application
 │   ├── app/
-│   │   ├── main.py             # App factory, middleware stack
-│   │   ├── config.py           # Pydantic settings
-│   │   ├── audit.py            # Immutable audit logging
-│   │   ├── rate_limiting.py    # slowapi rate limiter
-│   │   ├── metrics.py          # Prometheus custom metrics
-│   │   ├── middleware/         # Security headers, input sanitizer
-│   │   ├── routers/            # auth, vessels, cargo, containers, customs
-│   │   ├── models/             # SQLAlchemy ORM models
-│   │   ├── schemas/            # Pydantic request/response schemas
-│   │   ├── services/           # Business logic, AIS, ZATCA integrations
-│   │   └── tasks/              # Kafka consumers
-│   ├── alembic/                # Database migrations
-│   └── tests/                  # pytest test suite (≥ 80% coverage)
-├── frontend/                   # React portal (Week 5–6)
-├── infrastructure/             # Terraform (AWS)
+│   │   ├── main.py           # App factory, middleware stack
+│   │   ├── config.py         # Pydantic settings
+│   │   ├── audit.py          # Immutable audit logging
+│   │   ├── rate_limiting.py  # slowapi rate limiter
+│   │   ├── metrics.py        # Prometheus custom metrics
+│   │   ├── middleware/       # Security headers, input sanitizer
+│   │   ├── routers/          # auth, vessels, cargo, containers, customs
+│   │   ├── models/           # SQLAlchemy ORM models
+│   │   ├── schemas/          # Pydantic request/response schemas
+│   │   ├── services/         # Business logic, AIS, ZATCA integrations
+│   │   └── tasks/            # Kafka consumers
+│   ├── alembic/               # Database migrations
+│   └── tests/                 # pytest test suite (≥ 80% coverage)
+├── frontend/                  # React portal (Week 5–6)
+├── infrastructure/            # Terraform (AWS)
 │   ├── vpc/, rds/, redis/, kafka/
-│   └── secrets_rotation/       # Lambda rotation functions
-├── k8s/                        # Kubernetes manifests
+│   └── secrets_rotation/      # Lambda rotation functions
+├── k8s/                       # Kubernetes manifests
 │   ├── deployment.yaml, service.yaml, ingress.yaml
 │   ├── hpa.yaml, configmap.yaml, secret.yaml
 │   └── Makefile
@@ -198,11 +200,11 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full infrastructure design.
 
 ```bash
 cd infrastructure
-make bootstrap   # create S3 state bucket + DynamoDB lock table (once)
-make init        # terraform init
-make plan        # review changes
-make apply       # provision VPC, RDS, Redis, Kafka, EKS
-make output      # export endpoints to backend/config/infra_output.json
+make bootstrap  # create S3 state bucket + DynamoDB lock table (once)
+make init       # terraform init
+make plan       # review changes
+make apply      # provision VPC, RDS, Redis, Kafka, EKS
+make output     # export endpoints to backend/config/infra_output.json
 ```
 
 **Kubernetes deployment:**
@@ -220,7 +222,7 @@ Push → Lint & Test → Build & ECR Push → Staging Deploy → [Manual Approva
 
 ---
 
-## Saudi Vision 2030 Context
+## Saudi Vision 2030 Context (design motivation, not affiliation)
 
 Saudi Arabia's National Transport and Logistics Strategy targets:
 - **Top 25** global port ranking by 2030 (from 47th in 2020)
@@ -228,13 +230,13 @@ Saudi Arabia's National Transport and Logistics Strategy targets:
 - **100%** electronic customs declarations via ZATCA Fasah
 - **Zero** paper-based manifest submissions
 
-PCS directly supports three of the four KPIs by digitising the vessel-arrival-to-container-release workflow that currently spans 12+ manual data exchanges between stakeholders.
+A system like PCS illustrates how digitising the vessel-arrival-to-container-release workflow could support progress toward those KPIs — that's the design goal this project explores, not a deployed outcome or an affiliation with the program.
 
 ---
 
 ## Screenshots
 
-> *Screenshots of the React portal will be added in Week 5–6 of the build timeline.*
+*Screenshots of the React portal will be added in Week 5–6 of the build timeline.*
 
 | Dashboard | Vessel Tracking | Customs Queue |
 |---|---|---|
@@ -249,14 +251,14 @@ This project follows **Conventional Commits**:
 ```
 <type>(<scope>): <description>
 
-feat(vessels):    add pre-arrival webhook notification
-fix(auth):        prevent token reuse after logout
-docs(api):        update ZATCA Fasah submission examples
+feat(vessels): add pre-arrival webhook notification
+fix(auth): prevent token reuse after logout
+docs(api): update ZATCA Fasah submission examples
 test(containers): add ISO 6346 check digit validation tests
-chore(deps):      upgrade FastAPI to 0.115
-perf(cache):      increase AIS Redis TTL to 300s
-security(auth):   add slowapi IP rate limiting to /login
-infra(kafka):     add vessel.arrivals topic with 12 partitions
+chore(deps): upgrade FastAPI to 0.115
+perf(cache): increase AIS Redis TTL to 300s
+security(auth): add slowapi IP rate limiting to /login
+infra(kafka): add vessel.arrivals topic with 12 partitions
 ```
 
 **Git Tag Strategy** — semantic versioning on main branch:
@@ -288,8 +290,8 @@ MIT License — see [`LICENSE`](LICENSE) for details.
 
 <div align="center">
 
-**Built for King Abdulaziz Port, Dammam · Kingdom of Saudi Arabia**
+**Portfolio project by Samiul A Sumel**
 
-*Advancing Saudi Vision 2030 through port community digitisation*
+*A self-directed build demonstrating enterprise backend and infrastructure architecture (FastAPI, Kafka, EKS, Terraform), using a realistic port-logistics scenario. Not commissioned, affiliated with, or deployed at any port authority.*
 
 </div>
