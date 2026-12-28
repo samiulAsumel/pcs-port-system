@@ -295,3 +295,7 @@ MIT License — see [`LICENSE`](LICENSE) for details.
 *A self-directed build demonstrating enterprise backend and infrastructure architecture (FastAPI, Kafka, EKS, Terraform), using a realistic port-logistics scenario. Not commissioned, affiliated with, or deployed at any port authority.*
 
 </div>
+
+## Author
+
+Designed & developed by [samiulAsumel](https://github.com/samiulAsumel) · Built with Claude Code
