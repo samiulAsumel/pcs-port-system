@@ -169,7 +169,7 @@ export default function Layout() {
           <Outlet />
         </main>
         <footer style={{ background: '#fff', borderTop: '1px solid #E2E8F0', padding: '10px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 11, color: '#94A3B8' }}>© 2026 Saudi Ports Authority (MAWANI) · King Abdulaziz Port, Dammam</span>
+          <span style={{ fontSize: 11, color: '#94A3B8' }}>© {new Date().getFullYear()} Saudi Ports Authority (MAWANI) · King Abdulaziz Port, Dammam</span>
           <span style={{ fontSize: 11, color: '#94A3B8' }}>Saudi Vision 2030 · National Transport &amp; Logistics Strategy</span>
           <div style={{ fontSize: 11, color: '#94A3B8' }}>Designed &amp; developed by samiulAsumel · Built with Claude Code</div>
         </footer>
