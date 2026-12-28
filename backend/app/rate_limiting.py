@@ -25,7 +25,8 @@ import hashlib
 
 import structlog
 from fastapi import Request
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
@@ -69,7 +70,7 @@ def _key_by_stakeholder(request: Request) -> str:
             stakeholder_id = payload.get("stakeholder_id")
             if stakeholder_id:
                 return f"stakeholder:{stakeholder_id}"
-        except JWTError:
+        except PyJWTError:
             pass
     return "ip:" + get_remote_address(request)
 

@@ -20,7 +20,8 @@ from typing import Any
 
 import structlog
 from fastapi import HTTPException, status
-from jose import ExpiredSignatureError, JWTError, jwt
+import jwt
+from jwt import ExpiredSignatureError, PyJWTError
 from redis.asyncio import Redis
 
 from app.config import settings
@@ -102,7 +103,7 @@ def verify_token(token: str) -> dict[str, Any]:
             },
             headers={"WWW-Authenticate": "Bearer"},
         )
-    except JWTError as exc:
+    except PyJWTError as exc:
         logger.warning("token_invalid", error=str(exc))
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

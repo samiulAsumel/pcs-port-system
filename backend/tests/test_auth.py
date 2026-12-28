@@ -141,7 +141,7 @@ class TestJWTHandler:
 
     def test_verify_expired_token_raises_401(self):
         """Forge a token with a past expiry."""
-        from jose import jwt as jose_jwt
+        import jwt as pyjwt
         from app.config import settings
 
         past = datetime.now(timezone.utc) - timedelta(seconds=1)
@@ -154,7 +154,7 @@ class TestJWTHandler:
             "jti": str(uuid.uuid4()),
             "type": "access",
         }
-        expired_token = jose_jwt.encode(
+        expired_token = pyjwt.encode(
             payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM
         )
         with pytest.raises(HTTPException) as exc_info:
@@ -381,11 +381,11 @@ class TestRefreshEndpoint:
         self,
         async_client: AsyncClient,
     ):
-        from jose import jwt as jose_jwt
+        import jwt as pyjwt
         from app.config import settings
 
         past = datetime.now(timezone.utc) - timedelta(days=1)
-        expired = jose_jwt.encode(
+        expired = pyjwt.encode(
             {
                 "sub": str(uuid.uuid4()),
                 "exp": past,
