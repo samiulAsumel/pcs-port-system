@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Ship, Package, Truck, ClipboardCheck, Search, AlertTriangle, Clock } from 'lucide-react'
+import { Search, AlertTriangle, Clock } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 // ─── Tokens ───────────────────────────────────────────────────────────────────
@@ -281,7 +281,6 @@ function CargoTab() {
       <div style={{ display:'flex', gap:6 }}>
         {statuses.map(s => {
           const active = filter===s
-          const c = CS[s]
           return (
             <button key={s} onClick={()=>setFilter(s)}
               style={{ padding:'6px 14px', fontSize:12, fontWeight:600, cursor:'pointer', borderRadius:6,

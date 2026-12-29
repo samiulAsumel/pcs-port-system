@@ -231,15 +231,15 @@ async def _handle_vessel_event(
         email, name, _phone = contact
 
         async with AsyncSessionLocal() as db:
-            result = await db.execute(
-                select(VesselCall).where(
-                    VesselCall.id == uuid.UUID(vessel_call_id)
-                )
-            )
-            vc: Optional[VesselCall] = result.scalar_one_or_none()
-            if vc is None:
-                return
             async with db.begin():
+                result = await db.execute(
+                    select(VesselCall).where(
+                        VesselCall.id == uuid.UUID(vessel_call_id)
+                    )
+                )
+                vc: Optional[VesselCall] = result.scalar_one_or_none()
+                if vc is None:
+                    return
                 await notification_service.send_vessel_call_approved(
                     recipient_email=email,
                     recipient_name=name,

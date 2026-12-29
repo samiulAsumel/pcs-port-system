@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GitBranch, Globe, Shield, Network, Layers, CheckCircle, ArrowDown, ArrowRight } from 'lucide-react'
+import { Globe, Shield, Network, Layers, CheckCircle, ArrowDown, ArrowRight } from 'lucide-react'
 
 const T = {
   card:  { background: '#fff', border: '1px solid #E2E8F0', borderRadius: 10, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' },

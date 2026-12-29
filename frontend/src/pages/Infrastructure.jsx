@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle, AlertCircle, Server, Database, Zap, RefreshCw, Shield, Activity, Box, BarChart2, Layers } from 'lucide-react'
+import { CheckCircle, Server, Database, Zap, RefreshCw, Shield, Activity, Box, BarChart2, Layers } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 const T = {
@@ -256,7 +256,7 @@ function DatabaseTab() {
         <div style={{...T.card,padding:20}}>
           <p style={{...T.h2,marginBottom:4}}>CloudWatch Alarms — RDS</p>
           <p style={{...T.muted,marginBottom:16}}>All alarms in OK state</p>
-          {alarms.map(({ name, threshold, current, ok }) => (
+          {alarms.map(({ name, threshold, current }) => (
             <div key={name} style={{ display:'flex', alignItems:'center', gap:12, padding:'10px 12px', background:'#FAFAFA', border:'1px solid #F1F5F9', borderRadius:7, marginBottom:8 }}>
               <CheckCircle style={{ width:14, height:14, color:'#10B981', flexShrink:0 }} />
               <div style={{ flex:1 }}>
@@ -331,7 +331,7 @@ function KafkaTab() {
       <div style={{...T.card,padding:20}}>
         <p style={{...T.h2,marginBottom:16}}>CloudWatch Alarms — MSK</p>
         <div style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:10}}>
-          {alarms.map(({ name, current, sev, ok }) => (
+          {alarms.map(({ name, current, sev }) => (
             <div key={name} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px', background:'#FAFAFA', border:'1px solid #F1F5F9', borderRadius:8 }}>
               <CheckCircle style={{ width:14, height:14, color:'#10B981', flexShrink:0 }} />
               <div style={{ flex:1 }}>

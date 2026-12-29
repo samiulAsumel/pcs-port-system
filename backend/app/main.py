@@ -310,7 +310,8 @@ async def health_ready(request: Request) -> JSONResponse:
             await conn.execute(text("SELECT 1"))
         checks["database"] = "ok"
     except Exception as exc:
-        checks["database"] = f"error: {exc}"
+        logger.warning("readiness_check_failed", check="database", error=str(exc))
+        checks["database"] = "error"
         overall = "degraded"
 
     try:
@@ -320,7 +321,8 @@ async def health_ready(request: Request) -> JSONResponse:
         await redis.ping()
         checks["redis"] = "ok"
     except Exception as exc:
-        checks["redis"] = f"error: {exc}"
+        logger.warning("readiness_check_failed", check="redis", error=str(exc))
+        checks["redis"] = "error"
         overall = "degraded"
 
     try:
@@ -329,7 +331,8 @@ async def health_ready(request: Request) -> JSONResponse:
             raise RuntimeError("not initialised")
         checks["kafka"] = "ok"
     except Exception as exc:
-        checks["kafka"] = f"error: {exc}"
+        logger.warning("readiness_check_failed", check="kafka", error=str(exc))
+        checks["kafka"] = "error"
         overall = "degraded"
 
     http_status = (

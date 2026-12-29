@@ -1,6 +1,5 @@
 import { Outlet, NavLink, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { Toaster } from 'react-hot-toast'
 import {
   Anchor, LayoutDashboard, Ship, Server, GitBranch,
   Bell, LogOut, Activity, ChevronRight, ShieldCheck,
@@ -10,7 +9,6 @@ import {
 const SB_BG        = '#0D1117'   // sidebar bg
 const SB_BORDER    = '#21262D'   // sidebar dividers
 const SB_NAV_HOVER = '#161B22'   // nav item hover
-const SB_NAV_ACT   = '#1F6FEB1A' // nav item active bg (blue tint)
 const SB_ACT_BORDER= '#388BFD'   // active left border
 const SB_TEXT_MUT  = '#8B949E'   // muted sidebar text
 const SB_TEXT      = '#C9D1D9'   // normal sidebar text

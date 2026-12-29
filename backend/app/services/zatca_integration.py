@@ -319,7 +319,7 @@ def verify_webhook_signature(payload_bytes: bytes, signature_header: str) -> boo
     Returns True if the signature is valid.
     """
     if not settings.ZATCA_WEBHOOK_SECRET:
-        return True  # Signature checking disabled when secret is empty (dev)
+        return settings.ENVIRONMENT == "development"  # unsigned calls only on a developer machine
     expected = hmac.new(
         settings.ZATCA_WEBHOOK_SECRET.encode("utf-8"),
         payload_bytes,
