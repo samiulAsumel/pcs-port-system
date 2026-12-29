@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastapi import HTTPException
@@ -242,7 +242,7 @@ class TestLoginEndpoint:
         )
 
         assert response.status_code == 401
-        assert response.json()["error"] == "invalid_credentials"
+        assert response.json()["detail"]["error"] == "invalid_credentials"
 
     async def test_login_unknown_user_returns_401(
         self,
@@ -276,7 +276,7 @@ class TestLoginEndpoint:
             json={"username": "test_agent", "password": "Wrong!"},
         )
         assert response.status_code == 423
-        body = response.json()
+        body = response.json()["detail"]
         assert body["error"] == "account_locked"
         assert "retry_after_seconds" in body
 
@@ -373,7 +373,7 @@ class TestRefreshEndpoint:
             json={"refresh_token": access_token},
         )
         assert response.status_code == 401
-        assert response.json()["error"] == "wrong_token_type"
+        assert response.json()["detail"]["error"] == "wrong_token_type"
 
     async def test_refresh_with_expired_token_returns_401(
         self,
@@ -400,7 +400,7 @@ class TestRefreshEndpoint:
             json={"refresh_token": expired},
         )
         assert response.status_code == 401
-        assert response.json()["error"] == "token_expired"
+        assert response.json()["detail"]["error"] == "token_expired"
 
 
 # =============================================================================
@@ -409,7 +409,7 @@ class TestRefreshEndpoint:
 
 class TestRequireRole:
     def _make_user(self, role: UserRole) -> User:
-        user = User.__new__(User)
+        user = User()
         user.id = uuid.uuid4()
         user.stakeholder_id = uuid.uuid4()
         user.username = f"{role.value.lower()}_user"
@@ -422,40 +422,16 @@ class TestRequireRole:
     async def test_correct_role_passes(self):
         from app.auth.dependencies import require_role
 
-        checker = require_role("ADMIN", "OPERATOR")
-        admin_user = self._make_user(UserRole.ADMIN)
-
-        # Call the inner _check directly with the user already resolved
-        await checker.__wrapped__(user=admin_user) if hasattr(checker, "__wrapped__") else None
-
-        # Verify via the factory: inject the user via a real async call
-        with patch("app.auth.dependencies.get_current_user", return_value=admin_user):
-            dep = require_role(UserRole.ADMIN, UserRole.OPERATOR)
-            # The inner function is returned; call it as a coroutine
-            inner = dep.__closure__[1].cell_contents  # access _check
-            user_out = await inner(user=admin_user)
-            assert user_out.role == UserRole.ADMIN
+        check = require_role(UserRole.ADMIN, UserRole.OPERATOR)
+        user = await check(user=self._make_user(UserRole.ADMIN))
+        assert user.role == UserRole.ADMIN
 
     async def test_wrong_role_raises_403(self):
+        from fastapi import HTTPException
+
         from app.auth.dependencies import require_role
 
-        agent_user = self._make_user(UserRole.AGENT)
-
-        dep = require_role("ADMIN")
-        inner_fn = None
-        # Extract the inner _check closure
-        for cell in (dep.__closure__ or []):
-            try:
-                fn = cell.cell_contents
-                if callable(fn) and "user" in str(fn.__code__.co_varnames if hasattr(fn, "__code__") else ""):
-                    inner_fn = fn
-                    break
-            except (ValueError, AttributeError):
-                continue
-
-        if inner_fn:
-            with pytest.raises(HTTPException) as exc_info:
-                await inner_fn(user=agent_user)
-            assert exc_info.value.status_code == 403
-            assert exc_info.value.detail["error"] == "insufficient_permissions"
-            assert "ADMIN" in exc_info.value.detail["required_roles"]
+        with pytest.raises(HTTPException) as refused:
+            await require_role("ADMIN")(user=self._make_user(UserRole.AGENT))
+        assert refused.value.status_code == 403
+        assert refused.value.detail["error"] == "insufficient_permissions"

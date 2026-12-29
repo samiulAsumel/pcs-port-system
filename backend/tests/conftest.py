@@ -58,7 +58,7 @@ def test_password() -> str:
 @pytest.fixture()
 def test_user(user_id: uuid.UUID, stakeholder_id: uuid.UUID, test_password: str) -> User:
     """An in-memory User ORM object (no DB session required)."""
-    user = User.__new__(User)
+    user = User()
     user.id = user_id
     user.stakeholder_id = stakeholder_id
     user.username = "test_agent"
@@ -74,7 +74,7 @@ def test_user(user_id: uuid.UUID, stakeholder_id: uuid.UUID, test_password: str)
 
 @pytest.fixture()
 def test_stakeholder(stakeholder_id: uuid.UUID) -> Stakeholder:
-    s = Stakeholder.__new__(Stakeholder)
+    s = Stakeholder()
     s.id = stakeholder_id
     s.name = "Orient Star Shipping Co. LLC"
     s.stakeholder_type = StakeholderType.SHIPPING_LINE

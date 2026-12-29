@@ -154,9 +154,9 @@ class TestHaversine:
         assert _haversine_nm(26.4028, 50.1101, 26.4028, 50.1101) == pytest.approx(0.0, abs=1e-6)
 
     def test_known_distance_dammam_to_bahrain(self):
-        # Manama, Bahrain (~26.2°N, 50.6°E) is roughly 35–38 nm from Dammam port
+        # By hand: 0.1667° of latitude = 10.0 nm, 0.4759° of longitude at 26.3°N = 25.6 nm, so 27.5 nm
         dist = _haversine_nm(26.4028, 50.1101, 26.2361, 50.5860)
-        assert 30.0 < dist < 45.0
+        assert dist == pytest.approx(27.5, abs=0.1)
 
     def test_far_vessel_exceeds_50nm(self):
         # Dubai port (25.27°N, 55.30°E) is ~330 nm from Dammam
@@ -230,9 +230,13 @@ class TestMatchNavigationStatus:
 # ETA deviation and DB update logic
 # =============================================================================
 
+# A fixed calendar date turns into "next year" once it passes, so the ETA is relative to today.
+FUTURE_ETA = (datetime.now(timezone.utc) + timedelta(days=10)).replace(hour=12, minute=0, second=0, microsecond=0)
+
+
 def _make_vessel_call(imo: str, eta: datetime) -> VesselCall:
     """Build an in-memory VesselCall ORM object (no DB session required)."""
-    v = VesselCall.__new__(VesselCall)
+    v = VesselCall()
     v.id = uuid.UUID("aaaaaaaa-0000-0000-0000-000000000001")
     v.imo_number = imo
     v.vessel_name = "MAERSK JEDDAH"
@@ -272,9 +276,9 @@ class TestUpdateVesselEtaFromAis:
     async def test_update_when_deviation_exceeds_threshold(
         self, service, mock_db, mock_redis, mock_kafka
     ):
-        pcs_eta = datetime(2026, 5, 29, 12, 0, tzinfo=timezone.utc)
+        pcs_eta = FUTURE_ETA
         # AIS says 14:00 — 2 h deviation, exceeds 30-min threshold
-        ais_msg = _make_ais(imo="9654321", eta_raw="05-29 14:00")
+        ais_msg = _make_ais(imo="9654321", eta_raw=f"{FUTURE_ETA + timedelta(hours=2):%m-%d %H:%M}")
 
         vessel = _make_vessel_call("9654321", pcs_eta)
         scalar_result = MagicMock()
@@ -287,7 +291,7 @@ class TestUpdateVesselEtaFromAis:
             )
 
         assert result is True
-        assert vessel.eta == datetime(2026, 5, 29, 14, 0, tzinfo=timezone.utc)
+        assert vessel.eta == FUTURE_ETA + timedelta(hours=2)
         mock_db.flush.assert_awaited_once()
         mock_redis.delete.assert_awaited_once()
         mock_kafka.send.assert_awaited_once()
@@ -296,9 +300,9 @@ class TestUpdateVesselEtaFromAis:
     async def test_no_update_when_deviation_below_threshold(
         self, service, mock_db, mock_redis, mock_kafka
     ):
-        pcs_eta = datetime(2026, 5, 29, 12, 0, tzinfo=timezone.utc)
+        pcs_eta = FUTURE_ETA
         # AIS says 12:10 — only 10 min deviation, below 30-min threshold
-        ais_msg = _make_ais(imo="9654321", eta_raw="05-29 12:10")
+        ais_msg = _make_ais(imo="9654321", eta_raw=f"{FUTURE_ETA + timedelta(minutes=10):%m-%d %H:%M}")
 
         vessel = _make_vessel_call("9654321", pcs_eta)
         scalar_result = MagicMock()
@@ -317,7 +321,7 @@ class TestUpdateVesselEtaFromAis:
     async def test_no_update_when_ais_eta_missing(
         self, service, mock_db, mock_redis, mock_kafka
     ):
-        pcs_eta = datetime(2026, 5, 29, 12, 0, tzinfo=timezone.utc)
+        pcs_eta = FUTURE_ETA
         ais_msg = _make_ais(imo="9654321", eta_raw=None)
 
         vessel = _make_vessel_call("9654321", pcs_eta)
@@ -366,7 +370,7 @@ class TestUpdateVesselEtaFromAis:
     async def test_kafka_failure_does_not_raise(
         self, service, mock_db, mock_redis, mock_kafka
     ):
-        pcs_eta = datetime(2026, 5, 29, 12, 0, tzinfo=timezone.utc)
+        pcs_eta = FUTURE_ETA
         ais_msg = _make_ais(imo="9654321", eta_raw="05-29 15:00")
 
         vessel = _make_vessel_call("9654321", pcs_eta)
