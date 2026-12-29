@@ -12,7 +12,6 @@ Coverage targets
 
 from __future__ import annotations
 
-import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -314,7 +313,6 @@ class TestLogoutEndpoint:
         test_user: User,
     ):
         from app.auth.dependencies import get_current_user
-        from app.routers.auth import router
 
         # Find the app in the client fixture
         app = async_client._transport.app  # type: ignore[attr-defined]
@@ -428,8 +426,7 @@ class TestRequireRole:
         admin_user = self._make_user(UserRole.ADMIN)
 
         # Call the inner _check directly with the user already resolved
-        from fastapi import Request
-        result = await checker.__wrapped__(user=admin_user) if hasattr(checker, "__wrapped__") else None
+        await checker.__wrapped__(user=admin_user) if hasattr(checker, "__wrapped__") else None
 
         # Verify via the factory: inject the user via a real async call
         with patch("app.auth.dependencies.get_current_user", return_value=admin_user):

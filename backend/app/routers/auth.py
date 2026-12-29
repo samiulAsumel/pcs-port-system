@@ -13,13 +13,11 @@ Security model
   In dev/staging the token is logged; in production wire a real email sender.
 """
 
-from __future__ import annotations
 
 import hashlib
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, status

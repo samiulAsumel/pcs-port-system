@@ -44,7 +44,6 @@ import hashlib
 import hmac
 import json
 import random
-import uuid
 from datetime import datetime, timezone
 from typing import Any, Callable, Coroutine, Optional, TypeVar
 

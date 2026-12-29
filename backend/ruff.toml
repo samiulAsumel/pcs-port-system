@@ -1,0 +1,3 @@
+# ruff's long-standing default set, stated so a new ruff release cannot change the gate.
+[lint]
+select = ["E4", "E7", "E9", "F"]

@@ -19,7 +19,6 @@ officers, and trucking companies all need visibility.  Only OPERATOR and ADMIN
 may write status transitions.  The notify endpoint is open to all agents.
 """
 
-from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
@@ -27,7 +26,7 @@ from typing import Optional
 
 import structlog
 from aiokafka import AIOKafkaProducer
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from redis.asyncio import Redis
 from sqlalchemy import and_, select
@@ -46,7 +45,7 @@ from app.rate_limiting import limiter
 from app.models.cargo import CargoItem, CargoManifest, ItemCustomsStatus
 from app.models.container_event import ContainerStatus
 from app.models.user import User, UserRole
-from app.models.vessel import VesselCall, VesselStatus
+from app.models.vessel import VesselCall
 from app.services.container_tracking import (
     ContainerStatusView,
     container_service,
@@ -277,7 +276,6 @@ async def search_containers(
     _rl: None = Depends(_rate_limit),
 ) -> list[SearchResult]:
     from app.models.container_event import ContainerEvent
-    from sqlalchemy import func
 
     if not any([bill_of_lading, manifest_number, vessel_name]):
         raise HTTPException(

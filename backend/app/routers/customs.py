@@ -21,7 +21,6 @@ ZATCA submission flow
 6. On CLEARED: container items are released and container.releases events fire.
 """
 
-from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
@@ -29,7 +28,7 @@ from typing import Optional
 
 import structlog
 from aiokafka import AIOKafkaProducer
-from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from redis.asyncio import Redis
 from sqlalchemy import select
@@ -48,7 +47,6 @@ from app.dependencies import (
 from app.rate_limiting import key_by_stakeholder, limiter
 from app.models.cargo import CargoManifest, ManifestCustomsStatus, SubmissionStatus
 from app.models.user import User, UserRole
-from app.models.vessel import VesselCall
 from app.services.zatca_integration import (
     ZATCAStatusResponse,
     ZATCAWebhookPayload,

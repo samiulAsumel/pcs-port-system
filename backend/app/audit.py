@@ -35,7 +35,7 @@ from typing import Any
 
 import structlog
 from fastapi import Request
-from sqlalchemy import String, Text, event, text
+from sqlalchemy import String, Text, event
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.ext.asyncio import (
     AsyncSession,

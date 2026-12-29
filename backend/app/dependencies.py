@@ -12,7 +12,6 @@ Provides:
 - RateLimiter       — Fixed-window Redis rate limiter
 """
 
-from __future__ import annotations
 
 import time
 

@@ -12,11 +12,9 @@ Usage — in route handlers:
     metrics.last_ais_update_timestamp.set(time.time())
 """
 
-import time
 from fastapi import FastAPI
-from prometheus_client import Counter, Gauge, Histogram, REGISTRY, CollectorRegistry
+from prometheus_client import Counter, Gauge
 from prometheus_fastapi_instrumentator import Instrumentator
-from prometheus_fastapi_instrumentator.metrics import default
 
 
 # ── HTTP metrics (auto-instrumented) ─────────────────────────────────────────
