@@ -168,9 +168,10 @@ export default function Layout() {
         <main style={{ flex: 1, padding: '28px 28px', background: '#F1F5F9' }}>
           <Outlet />
         </main>
-        <footer style={{ background: '#fff', borderTop: '1px solid #E2E8F0', padding: '10px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 11, color: '#94A3B8' }}>© {new Date().getFullYear()} · Designed &amp; developed by samiulAsumel · Built with Claude Code</span>
+        <footer style={{ background: '#fff', borderTop: '1px solid #E2E8F0', padding: '10px 28px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
+          
           <span style={{ fontSize: 11, color: '#94A3B8' }}>Saudi Vision 2030 · National Transport &amp; Logistics Strategy</span>
+          <style>{`.sa-credit{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;box-sizing:border-box;width:100%;margin:12px 0 0;padding:14px 16px;border-top:1px solid rgba(127,127,127,.25);font-size:13px;line-height:1.5}.sa-credit a{color:inherit;font-weight:700;text-decoration:none;border-bottom:2px solid #ffb000}.sa-pill{border:1px solid rgba(127,127,127,.35);border-radius:999px;padding:3px 12px}.sa-center{justify-content:center;text-align:center}@media(max-width:520px){.sa-credit{justify-content:center;text-align:center} }`}</style><div style={{ width: '100%', color: '#64748B' }}><div className="sa-credit"><span>© {new Date().getFullYear()} · Designed &amp; developed by <a href="https://github.com/samiulAsumel" target="_blank" rel="noopener noreferrer">samiulAsumel</a></span><span className="sa-pill">Built with Claude Code</span></div></div>
         </footer>
       </div>
     </div>
